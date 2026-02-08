@@ -5,9 +5,12 @@ This RC-1 document defines the frontend goals, structure, and requirements for d
 
 ## Product Aims
 - Deliver a premium, immersive catalogue browsing experience for property listings.
-- Support two modes: standard web UI and VR-style 3D scene browsing.
-- Integrate securely with the FastAPI backend for listings, auth, and feedback.
-- Ensure responsive performance across desktop and mobile with graceful degradation when WebXR is unavailable.
+- Support both standard web browsing and immersive 360° virtual tours (VR/AR) with smooth, room-by-room navigation and graceful fallback when WebXR is unavailable.
+- Provide an advanced filtering and search system, including price, area, property type, and geographic criteria (city, neighborhood, radius), with sorting by relevance, price, date, or popularity.
+- Enable users to save favorite searches and receive automatic email/SMS alerts for new listings matching their criteria.
+- Integrate securely with the FastAPI backend for listings, authentication, feedback, and real-time updates.
+Ensure responsive performance across desktop and mobile devices.
+
 
 ## Scope
 - In scope:

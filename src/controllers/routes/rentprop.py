@@ -1,7 +1,7 @@
 
 from fastapi import APIRouter, Depends, status, UploadFile, File, Form, HTTPException
 from db.database import purchases_collection, rentals_collection
-from controllers.middleware.auth import get_current_user
+from security.auth import get_current_user
 from datetime import datetime, timezone
 from typing import Optional
 import os
