@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { loadSession } from "./api/session";
 import Home from "./pages/Home";
 import Catalogue from "./pages/catalogue/Catalogue";
 import CompareListings from "./pages/catalogue/CompareListings";
@@ -30,6 +31,17 @@ import OfferReview from "./pages/dashboard/OfferReview";
 import AgentPerformance from "./pages/dashboard/AgentPerformance";
 import NewListingMedia from "./pages/dashboard/NewListingMedia";
 
+const RequireAuth = () => {
+  const location = useLocation();
+  const session = loadSession();
+
+  if (!session?.accessToken) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  return <Outlet />;
+};
+
 const AppRoutes = () => (
   <BrowserRouter>
     <Routes>
@@ -45,24 +57,26 @@ const AppRoutes = () => (
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify" element={<VerifyIdentity />} />
-      <Route path="/closing-checklist" element={<ClosingChecklist />} />
-      <Route path="/purchase-verification" element={<PurchaseVerification />} />
-      <Route path="/saved" element={<SavedProperties />} />
-      <Route path="/feedback-history" element={<FeedbackHistory />} />
-      <Route path="/post-viewing-feedback" element={<PostViewingFeedback />} />
-      <Route path="/offer-details" element={<OfferDetails />} />
-      <Route path="/final-offer-review" element={<FinalOfferReview />} />
-      <Route path="/offer-submitted" element={<OfferSubmitted />} />
-      <Route path="/counter-offer-received" element={<CounterOfferReceived />} />
-      <Route path="/counter-offer-negotiation" element={<CounterOfferNegotiation />} />
-      <Route path="/schedule-viewing" element={<ScheduleViewing />} />
-      <Route path="/messages" element={<Messages />} />
-      <Route path="/listing-management" element={<ListingManagement />} />
-      <Route path="/listing-analytics" element={<ListingAnalytics />} />
-      <Route path="/offer-management" element={<OfferManagement />} />
-      <Route path="/offer-review" element={<OfferReview />} />
-      <Route path="/agent-performance" element={<AgentPerformance />} />
-      <Route path="/new-listing-media" element={<NewListingMedia />} />
+      <Route element={<RequireAuth />}>
+        <Route path="/closing-checklist" element={<ClosingChecklist />} />
+        <Route path="/purchase-verification" element={<PurchaseVerification />} />
+        <Route path="/saved" element={<SavedProperties />} />
+        <Route path="/feedback-history" element={<FeedbackHistory />} />
+        <Route path="/post-viewing-feedback" element={<PostViewingFeedback />} />
+        <Route path="/offer-details" element={<OfferDetails />} />
+        <Route path="/final-offer-review" element={<FinalOfferReview />} />
+        <Route path="/offer-submitted" element={<OfferSubmitted />} />
+        <Route path="/counter-offer-received" element={<CounterOfferReceived />} />
+        <Route path="/counter-offer-negotiation" element={<CounterOfferNegotiation />} />
+        <Route path="/schedule-viewing" element={<ScheduleViewing />} />
+        <Route path="/messages" element={<Messages />} />
+        <Route path="/listing-management" element={<ListingManagement />} />
+        <Route path="/listing-analytics" element={<ListingAnalytics />} />
+        <Route path="/offer-management" element={<OfferManagement />} />
+        <Route path="/offer-review" element={<OfferReview />} />
+        <Route path="/agent-performance" element={<AgentPerformance />} />
+        <Route path="/new-listing-media" element={<NewListingMedia />} />
+      </Route>
     </Routes>
   </BrowserRouter>
 );

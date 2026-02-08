@@ -1,19 +1,83 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/layout/AuthLayout";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import {
+  isTwoFactorRequired,
+  loginUser,
+  normalizeSession,
+  saveSession,
+  setPending2faUsername
+} from "../../services/auth";
 
-const Login = () => (
-  <AuthLayout
-    imageUrl="https://images.unsplash.com/photo-1505691723518-36a5ac3be353?auto=format&fit=crop&w=1200&q=80"
-    heading="Welcome back"
-    subtitle="Sign in to access immersive listings and your saved properties."
-  >
-    <Input label="Email" placeholder="Enter your email" />
-    <Input label="Password" placeholder="Enter your password" type="password" />
-    <div className="text-xs text-primary">Forgot Password?</div>
-    <Button className="w-full">Sign In</Button>
-    <p className="text-xs text-muted">About · Careers · Press · Terms · Privacy</p>
-  </AuthLayout>
-);
+const Login = () => {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ username: "", password: "" });
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    setIsLoading(true);
+    try {
+      const response = await loginUser(form);
+      if (isTwoFactorRequired(response)) {
+        setPending2faUsername(response.username);
+        navigate("/verify");
+        return;
+      }
+      saveSession(normalizeSession(response));
+      navigate("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to sign in.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <AuthLayout
+      imageUrl="https://images.unsplash.com/photo-1505691723518-36a5ac3be353?auto=format&fit=crop&w=1200&q=80"
+      heading="Welcome back"
+      subtitle="Sign in to access immersive listings and your saved properties."
+    >
+      <form className="space-y-5" onSubmit={handleSubmit}>
+        <Input
+          label="Username"
+          name="username"
+          placeholder="Enter your username"
+          value={form.username}
+          onChange={(event) => setForm((prev) => ({ ...prev, username: event.target.value }))}
+          autoComplete="username"
+          required
+        />
+        <Input
+          label="Password"
+          name="password"
+          placeholder="Enter your password"
+          type="password"
+          value={form.password}
+          onChange={(event) => setForm((prev) => ({ ...prev, password: event.target.value }))}
+          autoComplete="current-password"
+          required
+        />
+        {error && <p className="text-xs text-rose-500">{error}</p>}
+        <div className="flex items-center justify-between text-xs text-muted">
+          <span>Forgot Password?</span>
+          <Link to="/register" className="font-semibold text-primary">
+            Create account
+          </Link>
+        </div>
+        <Button className="w-full" type="submit" disabled={isLoading}>
+          {isLoading ? "Signing In..." : "Sign In"}
+        </Button>
+        <p className="text-xs text-muted">About · Careers · Press · Terms · Privacy</p>
+      </form>
+    </AuthLayout>
+  );
+};
 
 export default Login;
