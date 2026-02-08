@@ -1,0 +1,34 @@
+{
+  "nav": {
+    "discover": "Discover",
+    "catalogue": "Catalogue",
+    "vrGallery": "VR Gallery",
+    "agents": "Agents",
+    "contact": "Contact",
+    "about": "About",
+    "signIn": "Sign In",
+    "signUp": "Create Account"
+  },
+  "actions": {
+    "exploreCatalogue": "Explore Catalogue",
+    "enterVr": "Enter VR Gallery",
+    "save": "Save",
+    "viewDetails": "View Details",
+    "newListing": "New Listing",
+    "submit": "Submit",
+    "upload": "Upload Documents",
+    "markComplete": "Mark Complete"
+  },
+  "home": {
+    "headline": "The Future of Luxury Living is Immersive",
+    "subtitle": "Explore our exclusive catalogue of high-end properties with immersive VR tours.",
+    "curated": "Curated Excellence",
+    "experience": "Experience the Difference"
+  },
+  "labels": {
+    "priceRange": "Price Range",
+    "rooms": "Rooms",
+    "location": "Location",
+    "search": "Search"
+  }
+}
