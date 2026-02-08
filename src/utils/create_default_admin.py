@@ -1,13 +1,13 @@
 import os
-from pathlib import Path
-from pymongo.errors import DuplicateKeyError
 from datetime import datetime, timezone
-from controllers.middleware.auth import get_password_hash
-from dotenv import load_dotenv
 
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+from pymongo.errors import DuplicateKeyError
 
-load_dotenv(dotenv_path=ROOT_DIR / ".env")
+from core import config
+from security.auth import get_password_hash
+
+
+config.load_env()
 
 
 def create_default_admin():

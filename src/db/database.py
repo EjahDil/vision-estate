@@ -1,22 +1,16 @@
 from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
 import os
-from datetime import datetime, timezone
-from pathlib import Path
-from dateutil import parser
-from dotenv import load_dotenv
+
+from core import config
 
 
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+config.load_env()
 
-load_dotenv(dotenv_path=ROOT_DIR / ".env")
+MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
+MONGODB_DB = os.getenv("MONGODB_DB", "visionestate_db")
 
-
-
-client = MongoClient(
-    os.getenv("MONGODB_URI"),
-    server_api=ServerApi("1")
-)
+client = MongoClient(MONGODB_URI, server_api=ServerApi("1"))
 
 try:
     client.admin.command("ping")
@@ -25,10 +19,11 @@ except Exception as e:
     print(f"MongoDB connection error: {e}")
 
 
-db = client["visionestate_db_user"]
+db = client[MONGODB_DB]
 users_collection = db["users"]
 listings_collection = db["listings"]
 feedback_collection = db["feedbacks"]
+<<<<<<< HEAD
 purchases_collection = db["purchases"]
 
 
@@ -186,3 +181,5 @@ rental_doc = {
 
 result = rentals_collection.insert_one(rental_doc)
 print("Inserted rental with id:", result.inserted_id)
+=======
+>>>>>>> 8519ff3fcb707c91a74da81319a2ce0aa0a60a0d
