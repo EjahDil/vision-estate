@@ -16,7 +16,7 @@ def create_default_admin():
     Reads credentials from environment variables:
     - ADMIN_USERNAME
     - ADMIN_EMAIL
-    - ADMIN_PASSWORD (or from /run/secrets/admin_password)
+    - ADMIN_PASSWORD
     """
 
     admin_username = os.getenv("ADMIN_USERNAME")
@@ -43,6 +43,7 @@ def create_default_admin():
         "username": admin_username,
         "email": admin_email,
         "hashed_password": get_password_hash(admin_password),
+        "role": "admin",
         "created_at": datetime.now(timezone.utc),
         "2fa_enabled": False,
         "2fa_secret": None,
@@ -51,10 +52,14 @@ def create_default_admin():
     try:
         result = users_collection.insert_one(admin_user)
         if result.inserted_id:
-            print(f"Default admin created successfully: username={admin_username}, role=admin")
+            print(
+                f"Default admin created successfully: "
+                f"username={admin_username}, role=admin"
+            )
         else:
             print("Failed to create default admin user.")
     except DuplicateKeyError:
         print("Admin user already exists (DuplicateKeyError). Skipping creation.")
     except Exception as e:
         print(f"Error creating default admin: {e}")
+

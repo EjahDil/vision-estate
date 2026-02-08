@@ -1,11 +1,9 @@
 from fastapi import FastAPI
 from utils.logging import configure_logging
 import structlog
-from controllers.routes import usersRegis
+from controllers.routes import usersRegis, admin_view, rentprop
 from contextlib import asynccontextmanager
 from utils.create_default_admin import create_default_admin
-
-
 
 
 
@@ -26,9 +24,10 @@ async def lifespan(app: FastAPI):
     yield
 
 
-
 app = FastAPI(title="Vision Estate API", lifespan=lifespan)
 
 
 app.include_router(usersRegis.router)
-# app.include_router(users.router)
+app.include_router(admin_view.router)
+app.include_router(rentprop.router)
+

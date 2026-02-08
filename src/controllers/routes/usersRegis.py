@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlmodel import Session, select
 from datetime import timedelta, datetime, timezone
 import pyotp
 
@@ -49,15 +48,13 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()):
     if not user or not verify_password(form_data.password, user["hashed_password"]):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
 
-    # If 2FA enabled, respond with a flag that 2FA is required, but don't issue token yet
     if user.get("2fa_enabled"):
         return {
             "2fa_required": True,
             "message": "Two-factor authentication code required",
-            "username": user["username"]  # include username to be used in next step
+            "username": user["username"]
         }
 
-    # If 2FA not enabled, issue token directly
     access_token = create_access_token(
         data={"sub": user["username"]},
         expires_delta=timedelta(minutes=30)
@@ -69,7 +66,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()):
         "user": {
             "username": user["username"],
             "email": user.get("email", ""),
-            "role": user["role"]
+            "role": user.get("role", "user")
         }
     }
 

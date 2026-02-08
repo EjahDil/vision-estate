@@ -29,6 +29,8 @@ db = client["visionestate_db_user"]
 users_collection = db["users"]
 listings_collection = db["listings"]
 feedback_collection = db["feedbacks"]
+purchases_collection = db["purchases"]
+
 
 
 
@@ -155,3 +157,32 @@ for listing in listings_data:
 
 result = listings_collection.insert_many(listings_data)
 print(f"Inserted document IDs: {result.inserted_ids}")
+
+
+purchase_doc = {
+    "property_id": "some_property_id",
+    "offer_price_FCFA": 1000000,
+    "payment_method": "cash",
+    "buyer_username": "buyer123",
+    "status": "pending",
+    "created_at": datetime.now(timezone.utc),
+}
+
+result = purchases_collection.insert_one(purchase_doc)
+print("Inserted purchase with id:", result.inserted_id)
+
+
+rentals_collection = db["rentals"]
+
+rental_doc = {
+    "property_id": "some_property_id",
+    "rental_duration_months": 12,
+    "offer_price_FCFA": 500000,
+    "payment_method": "bank_transfer",
+    "renter_username": "renter123",
+    "status": "pending",
+    "created_at": datetime.now(timezone.utc),
+}
+
+result = rentals_collection.insert_one(rental_doc)
+print("Inserted rental with id:", result.inserted_id)
