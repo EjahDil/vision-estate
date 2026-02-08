@@ -49,22 +49,22 @@ jobs:
           build-args: |
             VITE_API_BASE_URL=${{ secrets.VITE_API_BASE_URL || 'http://localhost:8000' }}
 
-  deploy:
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    if: ${{ secrets.DEPLOY_HOST != '' }}
-    steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: |
-            mkdir -p ${{ secrets.DEPLOY_PATH }}
-            cd ${{ secrets.DEPLOY_PATH }}
-            export BACKEND_IMAGE=ghcr.io/${{ github.repository }}-backend:latest
-            export FRONTEND_IMAGE=ghcr.io/${{ github.repository }}-frontend:latest
-            docker login ghcr.io -u ${{ secrets.GHCR_USERNAME }} -p ${{ secrets.GHCR_TOKEN }}
-            docker compose pull
-            docker compose up -d
+  # deploy:
+  #   needs: build-and-push
+  #   runs-on: ubuntu-latest
+  #   if: ${{ secrets.DEPLOY_HOST != '' }}
+  #   steps:
+  #     - name: Deploy via SSH
+  #       uses: appleboy/ssh-action@v1.0.3
+  #       with:
+  #         host: ${{ secrets.DEPLOY_HOST }}
+  #         username: ${{ secrets.DEPLOY_USER }}
+  #         key: ${{ secrets.DEPLOY_SSH_KEY }}
+  #         script: |
+  #           mkdir -p ${{ secrets.DEPLOY_PATH }}
+  #           cd ${{ secrets.DEPLOY_PATH }}
+  #           export BACKEND_IMAGE=ghcr.io/${{ github.repository }}-backend:latest
+  #           export FRONTEND_IMAGE=ghcr.io/${{ github.repository }}-frontend:latest
+  #           docker login ghcr.io -u ${{ secrets.GHCR_USERNAME }} -p ${{ secrets.GHCR_TOKEN }}
+  #           docker compose pull
+  #           docker compose up -d
