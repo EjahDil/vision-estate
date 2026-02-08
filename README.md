@@ -92,3 +92,5 @@ python scripts/seed_demo_data.py
 - `ALGORITHM`
 - `ACCESS_TOKEN_EXPIRE_MINUTES`
 - `CORS_ORIGINS`
+
+![Screen](screen.png)
