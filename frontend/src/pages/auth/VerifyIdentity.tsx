@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
@@ -13,10 +13,19 @@ import {
 
 const VerifyIdentity = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [pendingUsername] = useState(() => getPending2faUsername());
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const redirectTo = useMemo(() => {
+    const state = location.state as { from?: { pathname?: string; search?: string } } | null;
+    const from = state?.from;
+    if (!from?.pathname) {
+      return "/";
+    }
+    return `${from.pathname}${from.search ?? ""}`;
+  }, [location.state]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -34,7 +43,7 @@ const VerifyIdentity = () => {
       const session = await verifyTwoFactor({ username: pendingUsername, totp_code: code.trim() });
       saveSession(session);
       clearPending2faUsername();
-      navigate("/");
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to verify code.");
     } finally {

@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/layout/AuthLayout";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import {
   isTwoFactorRequired,
+  loadSession,
   loginUser,
   normalizeSession,
   saveSession,
@@ -14,9 +15,26 @@ import {
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const from = useMemo(() => {
+    const state = location.state as { from?: { pathname?: string; search?: string } } | null;
+    return state?.from;
+  }, [location.state]);
+  const redirectTo = useMemo(() => {
+    if (!from?.pathname) {
+      return "/";
+    }
+    return `${from.pathname}${from.search ?? ""}`;
+  }, [from]);
+
+  useEffect(() => {
+    if (loadSession()?.accessToken) {
+      navigate(redirectTo, { replace: true });
+    }
+  }, [navigate, redirectTo]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -26,11 +44,11 @@ const Login = () => {
       const response = await loginUser(form);
       if (isTwoFactorRequired(response)) {
         setPending2faUsername(response.username);
-        navigate("/verify");
+        navigate("/verify", { state: { from } });
         return;
       }
       saveSession(normalizeSession(response));
-      navigate("/");
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in.");
     } finally {
@@ -66,7 +84,9 @@ const Login = () => {
         />
         {error && <p className="text-xs text-rose-500">{error}</p>}
         <div className="flex items-center justify-between text-xs text-muted">
-          <span>Forgot Password?</span>
+          <Link to="/contact" className="font-semibold text-primary">
+            Forgot Password?
+          </Link>
           <Link to="/register" className="font-semibold text-primary">
             Create account
           </Link>

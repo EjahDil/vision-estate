@@ -7,7 +7,8 @@
     "contact": "Contact",
     "about": "About",
     "signIn": "Sign In",
-    "signUp": "Create Account"
+    "signUp": "Create Account",
+    "signOut": "Sign Out"
   },
   "actions": {
     "exploreCatalogue": "Explore Catalogue",
