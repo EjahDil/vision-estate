@@ -5,7 +5,7 @@ import pyotp
 from fastapi.security import OAuth2PasswordRequestForm
 
 from schemas.schemas import UserCreate, Token, TwoFactorVerify
-from controllers.middleware.auth import (
+from security.auth import (
     verify_password,
     get_password_hash,
     create_access_token,
@@ -13,7 +13,7 @@ from controllers.middleware.auth import (
 )
 from db.database import users_collection
 from fastapi import Query
-from controllers.auth.two_factor import generate_2fa_secret, generate_qr_code_base64, get_qr_code_url
+from controllers import generate_2fa_secret, generate_qr_code_base64, get_qr_code_url
 
 
 
@@ -66,7 +66,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()):
         "user": {
             "username": user["username"],
             "email": user.get("email", ""),
-            "role": user.get("role", "user")
+            "role": user.get("role", "buyer")
         }
     }
 

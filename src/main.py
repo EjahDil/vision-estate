@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-from fastapi import FastAPI
-from utils.logging import configure_logging
-import structlog
-from controllers.routes import usersRegis, admin_view, rentprop
-=======
->>>>>>> 8519ff3fcb707c91a74da81319a2ce0aa0a60a0d
 from contextlib import asynccontextmanager
 import os
 
@@ -19,12 +12,7 @@ from utils.create_default_admin import create_default_admin
 from utils.logging import configure_logging
 
 
-<<<<<<< HEAD
-
-
-=======
 config.load_env()
->>>>>>> 8519ff3fcb707c91a74da81319a2ce0aa0a60a0d
 configure_logging(log_level="INFO", json_logs=True)
 log = structlog.get_logger()
 
@@ -54,12 +42,4 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-<<<<<<< HEAD
-
-app.include_router(usersRegis.router)
-app.include_router(admin_view.router)
-app.include_router(rentprop.router)
-
-=======
 app.include_router(api_router)
->>>>>>> 8519ff3fcb707c91a74da81319a2ce0aa0a60a0d
