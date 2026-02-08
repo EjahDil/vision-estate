@@ -5,8 +5,8 @@ mlflow
 fastapi[standard]
 imblearn
 structlog
-python-multipart 
-passlib[bcrypt] 
+python-multipart
+passlib[bcrypt]
 python-jose
 pwdlib[argon2]
 PyJWT
@@ -16,3 +16,8 @@ python-json-logger
 httpx
 pydantic
 motor
+python-dateutil
+python-dotenv
+pymongo
+pyotp
+qrcode[pil]
