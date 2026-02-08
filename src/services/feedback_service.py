@@ -22,3 +22,15 @@ def submit_feedback(feedback: FeedbackForm, user: dict) -> str:
     )
     result = feedback_collection.insert_one(feedback_data)
     return str(result.inserted_id)
+
+
+def list_feedback(user: dict) -> list[dict]:
+    feedbacks = list(
+        feedback_collection.find({"username": user.get("username")}).limit(100)
+    )
+    return [{**feedback, "id": str(feedback.pop("_id"))} for feedback in feedbacks]
+
+
+def list_feedback_for_listing(listing_id: str) -> list[dict]:
+    feedbacks = list(feedback_collection.find({"listing_id": listing_id}).limit(100))
+    return [{**feedback, "id": str(feedback.pop("_id"))} for feedback in feedbacks]

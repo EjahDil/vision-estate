@@ -9,8 +9,29 @@ router = APIRouter(prefix="/listings", tags=["Listings"])
 
 
 @router.get("")
-def list_listings(limit: int = Query(50, ge=1, le=200)):
-    return listing_service.list_listings(limit=limit)
+def list_listings(
+    limit: int = Query(50, ge=1, le=200),
+    location: str | None = None,
+    min_price: int | None = None,
+    max_price: int | None = None,
+    rooms: int | None = None,
+    status: str | None = None,
+):
+    filters: dict = {}
+    if location:
+        filters["location"] = {"$regex": location, "$options": "i"}
+    if min_price is not None or max_price is not None:
+        price_filter: dict = {}
+        if min_price is not None:
+            price_filter["$gte"] = min_price
+        if max_price is not None:
+            price_filter["$lte"] = max_price
+        filters["price_FCFA"] = price_filter
+    if rooms is not None:
+        filters["rooms"] = {"$gte": rooms}
+    if status:
+        filters["status"] = status
+    return listing_service.list_listings(filters=filters, limit=limit)
 
 
 @router.get("/{listing_id}")

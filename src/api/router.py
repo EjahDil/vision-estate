@@ -12,6 +12,8 @@ from api.routes import (
     messages,
     closings,
     transactions,
+    analytics,
+    feedback,
 )
 
 
@@ -27,3 +29,5 @@ api_router.include_router(appointments.router)
 api_router.include_router(messages.router)
 api_router.include_router(closings.router)
 api_router.include_router(transactions.router)
+api_router.include_router(analytics.router)
+api_router.include_router(feedback.router)

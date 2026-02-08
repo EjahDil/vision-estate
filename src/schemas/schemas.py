@@ -153,9 +153,22 @@ class AppointmentResponse(AppointmentCreate):
     created_at: Optional[datetime] = None
 
 
+class ConversationCreate(BaseModel):
+    listing_id: str
+    buyer_username: str
+    agent_username: str
+
+
+class ConversationResponse(ConversationCreate):
+    id: str
+    last_message: Optional[str] = None
+    updated_at: Optional[datetime] = None
+
+
 class MessageCreate(BaseModel):
     conversation_id: Optional[str] = None
     listing_id: Optional[str] = None
+    recipient_username: Optional[str] = None
     message: str
 
 
@@ -196,3 +209,10 @@ class ClosingChecklistCreate(BaseModel):
 class ClosingChecklistResponse(ClosingChecklistCreate):
     id: str
     created_at: Optional[datetime] = None
+
+
+class AnalyticsEventCreate(BaseModel):
+    listing_id: str
+    event_type: str
+    source: Optional[str] = None
+    duration_seconds: Optional[int] = None
