@@ -73,7 +73,7 @@ const AppRoutes = () => (
         <Route path="/listing-management" element={<ListingManagement />} />
         <Route path="/listing-analytics" element={<ListingAnalytics />} />
         <Route path="/offer-management" element={<OfferManagement />} />
-        <Route path="/offer-review" element={<OfferReview />} />
+        <Route path="/offer-review/:offerId?" element={<OfferReview />} />
         <Route path="/agent-performance" element={<AgentPerformance />} />
         <Route path="/new-listing-media" element={<NewListingMedia />} />
       </Route>
