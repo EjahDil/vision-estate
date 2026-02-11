@@ -21,3 +21,9 @@ export const updateOffer = (offerId: string, payload: OfferUpdate) =>
 
 export const createCounterOffer = (offerId: string, payload: CounterOfferCreate) =>
   request<CounterOfferResponse>(apiClient.post(`/offers/${offerId}/counter`, payload));
+
+export const getCounterOffer = (offerId: string) =>
+  request<CounterOfferResponse>(apiClient.get(`/offers/${offerId}/counter`));
+
+export const listCounterOffers = (offerId: string) =>
+  request<CounterOfferResponse[]>(apiClient.get(`/offers/${offerId}/counters`));
