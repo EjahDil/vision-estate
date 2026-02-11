@@ -15,6 +15,8 @@ def create_appointment(payload: AppointmentCreate, user: dict = Depends(get_curr
 
 @router.get("")
 def list_appointments(user: dict = Depends(get_current_user)):
+    if user.get("role") in ["admin", "agent", "owner", "seller"]:
+        return schedule_service.list_appointments()
     return schedule_service.list_appointments({"buyer_username": user.get("username")})
 
 

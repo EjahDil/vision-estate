@@ -45,3 +45,13 @@ def create_counter_offer(
     data = payload.model_dump()
     data["offer_id"] = offer_id
     return offer_service.create_counter_offer(data, user)
+
+
+@router.get("/{offer_id}/counter")
+def get_counter_offer(offer_id: str, user: dict = Depends(get_current_user)):
+    return offer_service.get_latest_counter_offer(offer_id)
+
+
+@router.get("/{offer_id}/counters")
+def list_counter_offers(offer_id: str, user: dict = Depends(get_current_user)):
+    return offer_service.list_counter_offers({"offer_id": offer_id})
