@@ -52,3 +52,19 @@ def create_counter_offer(payload: dict, user: dict) -> dict:
     result = counter_offers_collection.insert_one(data)
     counter_offer = counter_offers_collection.find_one({"_id": result.inserted_id})
     return serialize_document(counter_offer)
+
+
+def list_counter_offers(filters: dict | None = None, limit: int = 50) -> list[dict]:
+    counters = list(
+        counter_offers_collection.find(filters or {}).sort("created_at", -1).limit(limit)
+    )
+    return serialize_list(counters)
+
+
+def get_latest_counter_offer(offer_id: str) -> dict:
+    counter_offer = counter_offers_collection.find_one(
+        {"offer_id": offer_id}, sort=[("created_at", -1)]
+    )
+    if not counter_offer:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Counter offer not found")
+    return serialize_document(counter_offer)
