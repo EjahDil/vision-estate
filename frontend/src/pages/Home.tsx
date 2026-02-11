@@ -5,9 +5,15 @@ import FeatureCard from "../components/sections/FeatureCard";
 import ListingCard from "../components/sections/ListingCard";
 import SectionHeader from "../components/sections/SectionHeader";
 import { featuredListings } from "../data/listings";
+import { listListings } from "../api/listings";
+import { useApi } from "../hooks/useApi";
+import { mapListingToCard } from "../utils/listing";
 
 const Home = () => {
   const { t } = useTranslation();
+  const { data: listings, isLoading, error } = useApi(() => listListings({ limit: 3 }), []);
+  const showcaseListings =
+    listings && listings.length > 0 ? listings.map(mapListingToCard) : featuredListings;
 
   return (
     <AppShell>
@@ -36,9 +42,11 @@ const Home = () => {
 
       <section className="space-y-6 animate-fade-up" style={{ animationDelay: "120ms" }}>
         <SectionHeader title={t("home.curated")} />
+        {error && <p className="text-xs text-rose-500">{error}</p>}
         <div className="grid gap-6 md:grid-cols-3">
-          {featuredListings.map((listing) => (
-            <ListingCard key={listing.id} {...listing} />
+          {isLoading && <p className="text-sm text-muted">Loading featured listings...</p>}
+          {showcaseListings.map((listing) => (
+            <ListingCard key={listing.id ?? listing.title} {...listing} />
           ))}
         </div>
       </section>

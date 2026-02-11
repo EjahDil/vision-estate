@@ -2,32 +2,35 @@ import DashboardShell from "../../components/layout/DashboardShell";
 import Card from "../../components/ui/Card";
 import { buyerSidebar } from "../../data/dashboardNav";
 import { buyerNav } from "../../data/topNav";
+import { listMyFeedback } from "../../api/feedback";
+import { useApi } from "../../hooks/useApi";
 
-const FeedbackHistory = () => (
-  <DashboardShell sidebarItems={buyerSidebar} navItems={buyerNav} actionLabel="nav.signIn" actionHref="/login">
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold">Feedback History</h2>
-      {[1, 2, 3].map((idx) => (
-        <Card key={idx} className="p-6 grid gap-6 md:grid-cols-[2fr_1fr]">
-          <div>
-            <p className="text-xs text-primary">Shared with Agent</p>
-            <h3 className="text-lg font-semibold">The Grand Estate</h3>
-            <p className="text-sm text-muted">Viewed on July 15, 2024</p>
-            <p className="mt-3 text-sm text-muted">
-              The property was stunning, especially the outdoor spaces. Overall, it's a beautiful home.
-            </p>
-          </div>
-          <div
-            className="h-32 rounded-xl bg-cover bg-center"
-            style={{
-              backgroundImage:
-                "url(https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1200&q=80)"
-            }}
-          />
-        </Card>
-      ))}
-    </div>
-  </DashboardShell>
-);
+const FeedbackHistory = () => {
+  const { data, isLoading, error } = useApi(() => listMyFeedback(), []);
+  const feedbacks = data ?? [];
+
+  return (
+    <DashboardShell sidebarItems={buyerSidebar} navItems={buyerNav} actionLabel="nav.signIn" actionHref="/login">
+      <div className="space-y-6">
+        <h2 className="text-2xl font-semibold">Feedback History</h2>
+        {error && <p className="text-xs text-rose-500">{error}</p>}
+        {isLoading && <p className="text-sm text-muted">Loading feedback...</p>}
+        {feedbacks.map((feedback) => (
+          <Card key={feedback.id} className="p-6 grid gap-6 md:grid-cols-[2fr_1fr]">
+            <div>
+              <p className="text-xs text-primary">Listing {feedback.listing_id}</p>
+              <h3 className="text-lg font-semibold">Rating: {feedback.rating} / 5</h3>
+              <p className="text-sm text-muted">Submitted on {feedback.submitted_at ?? "—"}</p>
+              {feedback.comments && (
+                <p className="mt-3 text-sm text-muted">{feedback.comments}</p>
+              )}
+            </div>
+            <div className="h-32 rounded-xl bg-gradient-to-br from-slate-200 to-slate-300" />
+          </Card>
+        ))}
+      </div>
+    </DashboardShell>
+  );
+};
 
 export default FeedbackHistory;

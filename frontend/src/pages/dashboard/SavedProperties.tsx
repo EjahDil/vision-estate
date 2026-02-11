@@ -4,34 +4,48 @@ import Button from "../../components/ui/Button";
 import StatCard from "../../components/ui/StatCard";
 import { buyerSidebar } from "../../data/dashboardNav";
 import { buyerNav } from "../../data/topNav";
+import { listSavedListings } from "../../api/listings";
+import { useApi } from "../../hooks/useApi";
+import { getListingImage, getListingPrice } from "../../utils/listing";
+import LinkButton from "../../components/ui/LinkButton";
 
-const SavedProperties = () => (
-  <DashboardShell sidebarItems={buyerSidebar} navItems={buyerNav} actionLabel="nav.signIn" actionHref="/login">
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold">Saved Properties</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        <StatCard label="Total Saved" value="12" />
-        <StatCard label="Recently Updated" value="2" />
+const SavedProperties = () => {
+  const { data, isLoading, error } = useApi(() => listSavedListings(), []);
+  const listings = data ?? [];
+
+  return (
+    <DashboardShell sidebarItems={buyerSidebar} navItems={buyerNav} actionLabel="nav.signIn" actionHref="/login">
+      <div className="space-y-6">
+        <h2 className="text-2xl font-semibold">Saved Properties</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <StatCard label="Total Saved" value={`${listings.length}`} />
+          <StatCard label="Recently Updated" value={listings.length ? "1" : "0"} />
+        </div>
+        {error && <p className="text-xs text-rose-500">{error}</p>}
+        {isLoading && <p className="text-sm text-muted">Loading saved properties...</p>}
+        {listings.map((listing) => {
+          const price = getListingPrice(listing);
+          return (
+            <Card key={listing.id} className="p-6 grid gap-6 md:grid-cols-[2fr_1fr]">
+              <div>
+                <p className="text-sm text-primary">{price.label}</p>
+                <h3 className="text-lg font-semibold">{listing.title ?? "Saved listing"}</h3>
+                <p className="text-sm text-muted">{listing.location ?? "Location TBD"}</p>
+                <div className="mt-4 flex gap-3">
+                  <LinkButton to={`/catalogue/${listing.id}`} label="View Details" variant="secondary" size="sm" />
+                  <Button variant="outline" size="sm">Message Agent</Button>
+                </div>
+              </div>
+              <div
+                className="h-32 rounded-xl bg-cover bg-center"
+                style={{ backgroundImage: `url(${getListingImage(listing)})` }}
+              />
+            </Card>
+          );
+        })}
       </div>
-      {[1, 2, 3].map((item) => (
-        <Card key={item} className="p-6 grid gap-6 md:grid-cols-[2fr_1fr]">
-          <div>
-            <p className="text-sm text-primary">$5,500,000</p>
-            <h3 className="text-lg font-semibold">Luxury Estate in Beverly Hills</h3>
-            <p className="text-sm text-muted">123 Elm Street, Beverly Hills, CA 90210</p>
-            <Button className="mt-4" variant="secondary" size="sm">View Details</Button>
-          </div>
-          <div
-            className="h-32 rounded-xl bg-cover bg-center"
-            style={{
-              backgroundImage:
-                "url(https://images.unsplash.com/photo-1505691723518-36a5ac3be353?auto=format&fit=crop&w=1200&q=80)"
-            }}
-          />
-        </Card>
-      ))}
-    </div>
-  </DashboardShell>
-);
+    </DashboardShell>
+  );
+};
 
 export default SavedProperties;
