@@ -17,9 +17,9 @@ export interface RentalRequest {
   message_to_agent?: string;
 }
 
-const buildFormData = <T extends object>(payload: T) => {
+const buildFormData = (payload: Record<string, unknown>) => {
   const formData = new FormData();
-  Object.entries(payload as Record<string, unknown>).forEach(([key, value]) => {
+  Object.entries(payload).forEach(([key, value]) => {
     if (value === undefined || value === null) {
       return;
     }
@@ -33,11 +33,11 @@ const buildFormData = <T extends object>(payload: T) => {
 };
 
 export const submitPurchaseRequest = (payload: PurchaseRequest) => {
-  const formData = buildFormData(payload);
+  const formData = buildFormData(payload as Record<string, unknown>);
   return request<Record<string, unknown>>(apiClient.post("/transactions/buy", formData));
 };
 
 export const submitRentalRequest = (payload: RentalRequest) => {
-  const formData = buildFormData(payload);
+  const formData = buildFormData(payload as Record<string, unknown>);
   return request<Record<string, unknown>>(apiClient.post("/transactions/rent", formData));
 };

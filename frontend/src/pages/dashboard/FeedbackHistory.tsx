@@ -3,10 +3,11 @@ import Card from "../../components/ui/Card";
 import { buyerSidebar } from "../../data/dashboardNav";
 import { buyerNav } from "../../data/topNav";
 import { listMyFeedback } from "../../api/feedback";
+import type { FeedbackResponse } from "../../api/types";
 import { useApi } from "../../hooks/useApi";
 
 const FeedbackHistory = () => {
-  const { data, isLoading, error } = useApi(() => listMyFeedback(), []);
+  const { data, isLoading, error } = useApi<FeedbackResponse[]>(() => listMyFeedback(), []);
   const feedbacks = data ?? [];
 
   return (

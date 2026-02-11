@@ -7,6 +7,7 @@ import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import { createChecklist, getChecklist, updateClosingTask } from "../../api/closings";
 import { useApi, useMutation } from "../../hooks/useApi";
+import type { ClosingTask } from "../../api/types";
 
 const defaultTasks = [
   { id: "earnest", title: "Earnest Money Deposit", due_date: "Jul 15, 2024" },
@@ -35,12 +36,15 @@ const ClosingChecklist = () => {
   );
   const [message, setMessage] = useState<string | null>(null);
 
-  const tasks = useMemo(() => {
-    if (checklist?.tasks && Array.isArray(checklist.tasks)) {
-      return checklist.tasks;
-    }
-    return defaultTasks;
-  }, [checklist]);
+  const tasks = useMemo<Array<ClosingTask | { id: string; title: string; due_date: string; status?: string }>>(
+    () => {
+      if (checklist?.tasks && Array.isArray(checklist.tasks)) {
+        return checklist.tasks;
+      }
+      return defaultTasks;
+    },
+    [checklist]
+  );
 
   const handleCreate = async () => {
     if (!listingId) {
