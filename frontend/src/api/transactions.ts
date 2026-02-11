@@ -17,9 +17,9 @@ export interface RentalRequest {
   message_to_agent?: string;
 }
 
-const buildFormData = (payload: Record<string, unknown>) => {
+const buildFormData = <T extends object>(payload: T) => {
   const formData = new FormData();
-  Object.entries(payload).forEach(([key, value]) => {
+  Object.entries(payload as Record<string, unknown>).forEach(([key, value]) => {
     if (value === undefined || value === null) {
       return;
     }

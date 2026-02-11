@@ -9,13 +9,13 @@ import { createChecklist, getChecklist, updateClosingTask } from "../../api/clos
 import { useApi, useMutation } from "../../hooks/useApi";
 
 const defaultTasks = [
-  { id: "earnest", title: "Earnest Money Deposit", due: "Jul 15, 2024" },
-  { id: "inspection", title: "Home Inspection", due: "Jul 18, 2024" },
-  { id: "mortgage", title: "Mortgage Approval", due: "Jul 22, 2024" },
-  { id: "title", title: "Title Search", due: "Jul 25, 2024" },
-  { id: "insurance", title: "Homeowners Insurance", due: "Jul 29, 2024" },
-  { id: "walkthrough", title: "Final Walkthrough", due: "Aug 1, 2024" },
-  { id: "signing", title: "Signing", due: "Aug 5, 2024" }
+  { id: "earnest", title: "Earnest Money Deposit", due_date: "Jul 15, 2024" },
+  { id: "inspection", title: "Home Inspection", due_date: "Jul 18, 2024" },
+  { id: "mortgage", title: "Mortgage Approval", due_date: "Jul 22, 2024" },
+  { id: "title", title: "Title Search", due_date: "Jul 25, 2024" },
+  { id: "insurance", title: "Homeowners Insurance", due_date: "Jul 29, 2024" },
+  { id: "walkthrough", title: "Final Walkthrough", due_date: "Aug 1, 2024" },
+  { id: "signing", title: "Signing", due_date: "Aug 5, 2024" }
 ];
 
 const ClosingChecklist = () => {
@@ -54,7 +54,7 @@ const ClosingChecklist = () => {
         tasks: defaultTasks.map((task) => ({
           id: task.id,
           title: task.title,
-          due_date: task.due,
+          due_date: task.due_date,
           status: "pending"
         }))
       });
@@ -105,7 +105,7 @@ const ClosingChecklist = () => {
             <div key={item.id ?? item.title} className="flex flex-col justify-between gap-4 border-b border-border/60 pb-4 md:flex-row md:items-center">
               <div>
                 <p className="text-sm font-semibold text-ink">{item.title}</p>
-                <p className="text-xs text-muted">Due: {item.due_date ?? item.due}</p>
+              <p className="text-xs text-muted">Due: {item.due_date ?? "—"}</p>
               </div>
               <Button
                 variant={index % 2 === 0 ? "secondary" : "outline"}

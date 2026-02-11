@@ -4,6 +4,12 @@ export interface FeedbackForm {
   comments?: string | null;
 }
 
+export interface FeedbackResponse extends FeedbackForm {
+  id: string;
+  username?: string | null;
+  submitted_at?: string | null;
+}
+
 export interface ListingBase {
   title?: string | null;
   description?: string | null;

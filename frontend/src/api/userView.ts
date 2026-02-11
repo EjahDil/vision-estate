@@ -7,5 +7,5 @@ export const getPublicListings = () =>
 export const getAuthenticatedListings = () =>
   request<ListingResponse[]>(apiClient.get("/user-view/listings"));
 
-export const submitFeedback = (payload: FeedbackForm) =>
+export const submitUserViewFeedback = (payload: FeedbackForm) =>
   request<{ message: string; feedback_id: string }>(apiClient.post("/user-view/feedback", payload));
