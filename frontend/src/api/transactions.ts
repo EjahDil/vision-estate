@@ -17,27 +17,29 @@ export interface RentalRequest {
   message_to_agent?: string;
 }
 
-const buildFormData = (payload: Record<string, unknown>) => {
+const buildFormData = <T extends Record<string, any>>(payload: T) => {
   const formData = new FormData();
+
   Object.entries(payload).forEach(([key, value]) => {
-    if (value === undefined || value === null) {
-      return;
-    }
+    if (value === undefined || value === null) return;
+
     if (value instanceof File) {
       formData.append(key, value);
-      return;
+    } else {
+      formData.append(key, String(value));
     }
-    formData.append(key, String(value));
   });
+
   return formData;
 };
 
+
 export const submitPurchaseRequest = (payload: PurchaseRequest) => {
-  const formData = buildFormData(payload as Record<string, unknown>);
-  return request<Record<string, unknown>>(apiClient.post("/transactions/buy", formData));
+  const formData = buildFormData(payload);
+  return request(apiClient.post("/transactions/buy", formData));
 };
 
 export const submitRentalRequest = (payload: RentalRequest) => {
-  const formData = buildFormData(payload as Record<string, unknown>);
-  return request<Record<string, unknown>>(apiClient.post("/transactions/rent", formData));
+  const formData = buildFormData(payload);
+  return request(apiClient.post("/transactions/rent", formData));
 };

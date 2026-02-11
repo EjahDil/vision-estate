@@ -7,8 +7,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
+
 RUN pip install --upgrade pip \
-    && pip install --prefix=/install -r requirements.txt
+    && pip install -r requirements.txt
 
 
 FROM python:3.11-slim
@@ -19,7 +20,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-COPY --from=builder /install /usr/local
+COPY --from=builder /usr/local /usr/local
 COPY src/ /app/src/
 COPY scripts/ /app/scripts/
 
@@ -30,12 +31,4 @@ USER appuser
 
 EXPOSE 8000
 
-<<<<<<< HEAD
-CMD ["gunicorn", "src.main:app", \
-     "--workers", "4", \
-     "--worker-class", "uvicorn.workers.UvicornWorker", \
-     "--bind", "0.0.0.0:8000", \
-     "--timeout", "120"]
-=======
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
->>>>>>> 8519ff3fcb707c91a74da81319a2ce0aa0a60a0d
