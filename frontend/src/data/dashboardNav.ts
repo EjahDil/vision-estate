@@ -14,5 +14,6 @@ export const agentSidebar = [
 export const adminSidebar = [
   { label: "Admin Dashboard", href: "/admin/dashboard" },
   { label: "Listing Approvals", href: "/admin/listing-approvals" },
-  { label: "Conversations", href: "/messages" }
+  { label: "Listing Management", href: "admin/listing-management"}
+
 ];

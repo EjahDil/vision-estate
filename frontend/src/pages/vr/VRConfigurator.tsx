@@ -8,6 +8,9 @@ import { listListings, upsertVrScene } from "../../api/listings";
 import type { VRSceneCreate } from "../../api/types";
 import { personalizeExperience } from "../../api/ai";
 import { useApi, useMutation } from "../../hooks/useApi";
+import DashboardShell from "../../components/layout/DashboardShell";
+import { adminSidebar } from "../../data/dashboardNav";
+import { adminNav } from "../../data/topNav";
 
 const VRConfigurator = () => {
   const [query, setQuery] = useState("");
@@ -23,7 +26,7 @@ const VRConfigurator = () => {
     : [];
 
   return (
-    <AppShell>
+    <DashboardShell sidebarItems={adminSidebar} navItems={adminNav}>
       <section className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-2xl font-semibold">VR Scene Configurator</h2>
@@ -102,7 +105,7 @@ const VRConfigurator = () => {
           </div>
         </div>
       </section>
-    </AppShell>
+    </DashboardShell>
   );
 };
 

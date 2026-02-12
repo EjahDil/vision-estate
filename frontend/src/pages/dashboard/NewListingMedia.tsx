@@ -45,7 +45,7 @@ const handleCreate = async () => {
       property_type: form.property_type,
       status: form.status,
     };
-    
+
     const listing = await mutate(payload);
 
     setMessage(`Listing created: ${listing.id}`);
@@ -202,7 +202,7 @@ const handleCreate = async () => {
               onClick={handleCreate}
               disabled={isLoading}
             >
-              {isLoading ? "Creating..." : "Create Listing"}
+              {isLoading ? "Submitting..." : "Submit Listing"}
             </Button>
           </div>
 

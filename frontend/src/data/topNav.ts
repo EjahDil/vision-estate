@@ -11,7 +11,6 @@ export const agentNav = [
   { label: "Listings", href: "/listing-management" },
   { label: "Offers", href: "/offer-management" },
   { label: "Analytics", href: "/listing-analytics" },
-  { label: "Resources", href: "/vr-configurator" }
 ];
 
 export const buyerNav = [
@@ -22,11 +21,11 @@ export const buyerNav = [
 ];
 
 export const adminNav = [
-  { label: "Admin Dashboard", href: "/admin/dashboard" },
+  { label: "Admin Dashb", href: "/admin/dashboard" },
   { label: "Approvals", href: "/admin/listing-approvals" },
-  { label: "Feedback History", href: "/feedback-history" },
+  { label: "Feedback His", href: "/feedback-history" },
    { label: "Dashboard", href: "/agent-performance" },
-  { label: "Listings", href: "/listing-management" },
   { label: "Offers", href: "/offer-management" },
-  { label: "Analytics", href: "/listing-analytics" }
+  { label: "Analytics", href: "/listing-analytics" },
+  { label: "Resources", href: "/vr-configurator" }
 ];

@@ -5,10 +5,13 @@ import SectionHeader from "../../components/sections/SectionHeader";
 import { listListings } from "../../api/listings";
 import { useApi } from "../../hooks/useApi";
 import { getListingImage, getListingPrice } from "../../utils/listing";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
 
 const CompareListings = () => {
   const { data, isLoading, error } = useApi(() => listListings({ limit: 3 }), []);
   const listings = data ?? [];
+  const navigate = useNavigate();
 
   return (
     <AppShell>
@@ -50,9 +53,9 @@ const CompareListings = () => {
         </table>
       </Card>
       <div className="flex flex-wrap gap-4">
-        <Button>Inquire Now</Button>
-        <Button variant="secondary">Inquire Now</Button>
-        <Button variant="outline">Inquire Now</Button>
+        <Button onClick={() => navigate("/messages")}>
+      Inquire Now
+    </Button>
       </div>
     </AppShell>
   );
