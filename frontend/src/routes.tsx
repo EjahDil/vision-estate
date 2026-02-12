@@ -28,7 +28,8 @@ import ListingManagement from "./pages/dashboard/ListingManagement";
 import ListingAnalytics from "./pages/dashboard/ListingAnalytics";
 import OfferManagement from "./pages/dashboard/OfferManagement";
 import OfferReview from "./pages/dashboard/OfferReview";
-import AgentPerformance from "./pages/dashboard/AgentPerformance";
+import AgentPerformance from "./pages/dashboard/AdminAgentPerformance";
+import AdminAgentPerformance from "./pages/dashboard/AdminAgentPerformance";
 import NewListingMedia from "./pages/dashboard/NewListingMedia";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import AdminListingApprovals from "./pages/dashboard/AdminListingApprovals";
@@ -102,6 +103,7 @@ const AppRoutes = () => (
         <Route element={<RequireRole allowedRoles={["admin"]} />}>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/listing-approvals" element={<AdminListingApprovals />} />
+          <Route path="/agent-performance" element={<AdminAgentPerformance />} />
         </Route>
       </Route>
     </Routes>
