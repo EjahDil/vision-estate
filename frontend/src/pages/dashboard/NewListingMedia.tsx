@@ -34,7 +34,11 @@ const NewListingMedia = () => {
         property_type: form.property_type,
         status: form.status
       });
-      setMessage(`Listing created: ${listing.id}`);
+      if (listing.approval_status === "pending") {
+        setMessage(`Listing submitted for admin review: ${listing.id}`);
+      } else {
+        setMessage(`Listing created: ${listing.id}`);
+      }
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Unable to create listing.");
     }

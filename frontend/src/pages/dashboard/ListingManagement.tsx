@@ -5,14 +5,14 @@ import Button from "../../components/ui/Button";
 import LinkButton from "../../components/ui/LinkButton";
 import { agentSidebar } from "../../data/dashboardNav";
 import { agentNav } from "../../data/topNav";
-import { deleteListing, listListings } from "../../api/listings";
+import { deleteListing, listMyListings } from "../../api/listings";
 import { useApi, useMutation } from "../../hooks/useApi";
 import { getListingPrice } from "../../utils/listing";
 
 const ListingManagement = () => {
   const [search, setSearch] = useState("");
   const { data, isLoading, error, reload } = useApi(
-    () => listListings({ location: search || undefined }),
+    () => listMyListings({ location: search || undefined }),
     [search]
   );
   const { mutate: removeListing, isLoading: deleting } = useMutation(deleteListing);
@@ -48,6 +48,7 @@ const ListingManagement = () => {
                 <th className="px-4 py-3">Property</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Price</th>
+                <th className="px-4 py-3">Approval</th>
                 <th className="px-4 py-3">VR Gallery</th>
                 <th className="px-4 py-3">Actions</th>
               </tr>
@@ -60,6 +61,9 @@ const ListingManagement = () => {
                     <td className="px-4 py-4">{listing.title ?? "Untitled"}</td>
                     <td className="px-4 py-4 text-primary">{listing.status ?? "active"}</td>
                     <td className="px-4 py-4">{price.label}</td>
+                    <td className="px-4 py-4 text-muted">
+                      {listing.approval_status ?? "approved"}
+                    </td>
                     <td className="px-4 py-4">
                       <span className="rounded-full bg-surface px-3 py-1 text-xs">Scene Pending</span>
                     </td>

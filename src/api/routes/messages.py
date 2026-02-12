@@ -19,22 +19,21 @@ def list_messages(
     listing_id: str | None = None,
     user: dict = Depends(get_current_user),
 ):
-    filters: dict = {}
-    if conversation_id:
-        filters["conversation_id"] = conversation_id
-    if listing_id:
-        filters["listing_id"] = listing_id
-    if not filters:
-        filters = {"sender_username": user.get("username")}
-    return message_service.list_messages(filters)
+    return message_service.list_messages(
+        user=user,
+        conversation_id=conversation_id,
+        listing_id=listing_id,
+    )
 
 
 @router.post("/conversations")
 def create_conversation(payload: ConversationCreate, user: dict = Depends(get_current_user)):
     return conversation_service.upsert_conversation(
         listing_id=payload.listing_id,
+        participants=payload.participants,
         buyer_username=payload.buyer_username,
         agent_username=payload.agent_username,
+        requesting_username=user.get("username"),
     )
 
 

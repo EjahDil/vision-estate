@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query
 
-from schemas.schemas import ListingCreate, ListingUpdate
+from schemas.schemas import ListingApprovalUpdate, ListingCreate, ListingUpdate
 from security.auth import get_current_user, role_required
 from services import listing_service, saved_service, vr_service
 
@@ -34,9 +34,41 @@ def list_listings(
     return listing_service.list_listings(filters=filters, limit=limit)
 
 
-@router.get("/{listing_id}")
-def get_listing(listing_id: str):
-    return listing_service.get_listing(listing_id)
+@router.get("/mine")
+def list_my_listings(
+    user: dict = Depends(role_required(["admin", "agent", "owner", "seller"])),
+    limit: int = Query(100, ge=1, le=200),
+    location: str | None = None,
+    status: str | None = None,
+):
+    filters: dict = {}
+    if location:
+        filters["location"] = {"$regex": location, "$options": "i"}
+    if status:
+        filters["status"] = status
+    return listing_service.list_my_listings(user=user, filters=filters, limit=limit)
+
+
+@router.get("/admin/pending")
+def list_pending_listings(
+    limit: int = Query(100, ge=1, le=200),
+    user: dict = Depends(role_required(["admin"])),
+):
+    return listing_service.list_pending_listings(limit=limit)
+
+
+@router.patch("/admin/{listing_id}/approval")
+def review_listing(
+    listing_id: str,
+    payload: ListingApprovalUpdate,
+    user: dict = Depends(role_required(["admin"])),
+):
+    return listing_service.review_listing(
+        listing_id=listing_id,
+        decision=payload.decision,
+        reviewer_username=user.get("username"),
+        review_notes=payload.review_notes,
+    )
 
 
 @router.post("")
@@ -44,7 +76,11 @@ def create_listing(
     listing: ListingCreate,
     user: dict = Depends(role_required(["admin", "agent", "owner", "seller"]))
 ):
-    return listing_service.create_listing(listing.model_dump(), user.get("username"))
+    return listing_service.create_listing(
+        payload=listing.model_dump(),
+        owner_username=user.get("username"),
+        owner_role=user.get("role"),
+    )
 
 
 @router.patch("/{listing_id}")
@@ -53,7 +89,7 @@ def update_listing(
     payload: ListingUpdate,
     user: dict = Depends(role_required(["admin", "agent", "owner", "seller"]))
 ):
-    return listing_service.update_listing(listing_id, payload.model_dump())
+    return listing_service.update_listing(listing_id, payload.model_dump(), user)
 
 
 @router.delete("/{listing_id}")
@@ -61,7 +97,7 @@ def delete_listing(
     listing_id: str,
     user: dict = Depends(role_required(["admin", "agent", "owner", "seller"]))
 ):
-    return listing_service.delete_listing(listing_id)
+    return listing_service.delete_listing(listing_id, user)
 
 
 @router.post("/{listing_id}/save")
@@ -75,6 +111,11 @@ def save_listing(
 @router.get("/saved/me")
 def list_saved(user: dict = Depends(get_current_user)):
     return saved_service.list_saved(user)
+
+
+@router.get("/{listing_id}")
+def get_listing(listing_id: str):
+    return listing_service.get_listing(listing_id)
 
 
 @router.get("/{listing_id}/vr")

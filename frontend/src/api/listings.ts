@@ -1,5 +1,6 @@
 import { apiClient, request } from "./client";
 import type {
+  ListingApprovalUpdate,
   ListingCreate,
   ListingResponse,
   ListingUpdate,
@@ -18,6 +19,9 @@ export interface ListingFilters {
 
 export const listListings = (filters: ListingFilters = {}) =>
   request<ListingResponse[]>(apiClient.get("/listings", { params: filters }));
+
+export const listMyListings = (filters: ListingFilters = {}) =>
+  request<ListingResponse[]>(apiClient.get("/listings/mine", { params: filters }));
 
 export const getListing = (listingId: string) =>
   request<ListingResponse>(apiClient.get(`/listings/${listingId}`));
@@ -42,3 +46,9 @@ export const getVrScene = (listingId: string) =>
 
 export const upsertVrScene = (listingId: string, payload: VRSceneCreate) =>
   request<VRSceneResponse>(apiClient.post(`/listings/${listingId}/vr`, payload));
+
+export const listPendingListings = (limit = 100) =>
+  request<ListingResponse[]>(apiClient.get("/listings/admin/pending", { params: { limit } }));
+
+export const reviewListing = (listingId: string, payload: ListingApprovalUpdate) =>
+  request<ListingResponse>(apiClient.patch(`/listings/admin/${listingId}/approval`, payload));

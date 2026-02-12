@@ -30,6 +30,8 @@ import OfferManagement from "./pages/dashboard/OfferManagement";
 import OfferReview from "./pages/dashboard/OfferReview";
 import AgentPerformance from "./pages/dashboard/AgentPerformance";
 import NewListingMedia from "./pages/dashboard/NewListingMedia";
+import AdminDashboard from "./pages/dashboard/AdminDashboard";
+import AdminListingApprovals from "./pages/dashboard/AdminListingApprovals";
 
 const RequireAuth = () => {
   const location = useLocation();
@@ -37,6 +39,25 @@ const RequireAuth = () => {
 
   if (!session?.accessToken) {
     return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  return <Outlet />;
+};
+
+interface RequireRoleProps {
+  allowedRoles: string[];
+}
+
+const RequireRole = ({ allowedRoles }: RequireRoleProps) => {
+  const location = useLocation();
+  const session = loadSession();
+
+  if (!session?.accessToken) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  if (!allowedRoles.includes(session.user.role)) {
+    return <Navigate to="/" replace />;
   }
 
   return <Outlet />;
@@ -70,12 +91,18 @@ const AppRoutes = () => (
         <Route path="/counter-offer-negotiation" element={<CounterOfferNegotiation />} />
         <Route path="/schedule-viewing" element={<ScheduleViewing />} />
         <Route path="/messages" element={<Messages />} />
-        <Route path="/listing-management" element={<ListingManagement />} />
-        <Route path="/listing-analytics" element={<ListingAnalytics />} />
-        <Route path="/offer-management" element={<OfferManagement />} />
-        <Route path="/offer-review/:offerId?" element={<OfferReview />} />
-        <Route path="/agent-performance" element={<AgentPerformance />} />
-        <Route path="/new-listing-media" element={<NewListingMedia />} />
+        <Route element={<RequireRole allowedRoles={["admin", "agent", "owner", "seller"]} />}>
+          <Route path="/listing-management" element={<ListingManagement />} />
+          <Route path="/listing-analytics" element={<ListingAnalytics />} />
+          <Route path="/offer-management" element={<OfferManagement />} />
+          <Route path="/offer-review/:offerId?" element={<OfferReview />} />
+          <Route path="/agent-performance" element={<AgentPerformance />} />
+          <Route path="/new-listing-media" element={<NewListingMedia />} />
+        </Route>
+        <Route element={<RequireRole allowedRoles={["admin"]} />}>
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/listing-approvals" element={<AdminListingApprovals />} />
+        </Route>
       </Route>
     </Routes>
   </BrowserRouter>

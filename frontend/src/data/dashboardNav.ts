@@ -10,3 +10,9 @@ export const agentSidebar = [
   { label: "Offers", href: "/offer-management" },
   { label: "Clients", href: "/messages" }
 ];
+
+export const adminSidebar = [
+  { label: "Admin Dashboard", href: "/admin/dashboard" },
+  { label: "Listing Approvals", href: "/admin/listing-approvals" },
+  { label: "Conversations", href: "/messages" }
+];

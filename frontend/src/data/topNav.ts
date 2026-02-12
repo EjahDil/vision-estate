@@ -20,3 +20,9 @@ export const buyerNav = [
   { label: "Agents", href: "/messages" },
   { label: "Contact", href: "/contact" }
 ];
+
+export const adminNav = [
+  { label: "Admin Dashboard", href: "/admin/dashboard" },
+  { label: "Approvals", href: "/admin/listing-approvals" },
+  { label: "Messages", href: "/messages" }
+];

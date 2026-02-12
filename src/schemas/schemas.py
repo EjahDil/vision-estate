@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 ALLOWED_ROLES = {"admin", "buyer", "owner", "agent", "seller", "renter"}
+LISTING_APPROVAL_STATES = {"pending", "approved", "rejected"}
 
 Rating = Annotated[int, Field(ge=1, le=5)]
 
@@ -82,8 +83,18 @@ class ListingUpdate(BaseModel):
 
 class ListingResponse(ListingBase):
     id: str
+    owner_username: Optional[str] = None
+    approval_status: Optional[str] = None
+    reviewed_by: Optional[str] = None
+    review_notes: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+
+
+class ListingApprovalUpdate(BaseModel):
+    decision: Literal["approved", "rejected"]
+    review_notes: Optional[str] = None
 
 
 class VRHotspot(BaseModel):
@@ -154,9 +165,24 @@ class AppointmentResponse(AppointmentCreate):
 
 
 class ConversationCreate(BaseModel):
-    listing_id: str
-    buyer_username: str
-    agent_username: str
+    listing_id: Optional[str] = None
+    participants: list[str] = Field(default_factory=list)
+    buyer_username: Optional[str] = None
+    agent_username: Optional[str] = None
+
+    @model_validator(mode="after")
+    def validate_participants(self) -> "ConversationCreate":
+        merged = {participant for participant in self.participants if participant}
+        if self.buyer_username:
+            merged.add(self.buyer_username)
+        if self.agent_username:
+            merged.add(self.agent_username)
+
+        if len(merged) < 2:
+            raise ValueError("Conversation requires at least two participants")
+
+        self.participants = sorted(merged)
+        return self
 
 
 class ConversationResponse(ConversationCreate):

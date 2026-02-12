@@ -36,6 +36,15 @@ export interface ListingResponse extends ListingBase {
   created_at?: string | null;
   updated_at?: string | null;
   owner_username?: string | null;
+  approval_status?: "pending" | "approved" | "rejected" | null;
+  reviewed_by?: string | null;
+  review_notes?: string | null;
+  reviewed_at?: string | null;
+}
+
+export interface ListingApprovalUpdate {
+  decision: "approved" | "rejected";
+  review_notes?: string | null;
 }
 
 export interface VRHotspot {
@@ -106,13 +115,15 @@ export interface AppointmentResponse extends AppointmentCreate {
 }
 
 export interface ConversationCreate {
-  listing_id: string;
-  buyer_username: string;
-  agent_username: string;
+  listing_id?: string | null;
+  participants?: string[];
+  buyer_username?: string | null;
+  agent_username?: string | null;
 }
 
 export interface ConversationResponse extends ConversationCreate {
   id: string;
+  participants: string[];
   last_message?: string | null;
   updated_at?: string | null;
 }

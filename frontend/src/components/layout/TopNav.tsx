@@ -64,6 +64,13 @@ const TopNav = ({
           <ThemeToggle />
           {isAuthenticated ? (
             <>
+              <div className="hidden rounded-md border border-border px-3 py-1 text-right sm:block">
+                <p className="text-xs font-semibold text-ink">{session?.user?.username}</p>
+                <p className="text-[10px] uppercase tracking-wide text-muted">
+                  {session?.user?.role}
+                </p>
+                <p className="text-[10px] text-muted">{session?.user?.email}</p>
+              </div>
               {!isAuthAction && (
                 <Link
                   to={actionHref}
