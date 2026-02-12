@@ -4,7 +4,6 @@ import SectionHeader from "../../components/sections/SectionHeader";
 import ListingCard from "../../components/sections/ListingCard";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
-import { catalogueListings } from "../../data/listings";
 import { listListings } from "../../api/listings";
 import { useApi } from "../../hooks/useApi";
 import { mapListingToCard } from "../../utils/listing";
@@ -24,12 +23,7 @@ const Catalogue = () => {
     [query]
   );
 
-  const listings = useMemo(() => {
-    if (data && data.length > 0) {
-      return data.map(mapListingToCard);
-    }
-    return catalogueListings;
-  }, [data]);
+  const listings = useMemo(() => (data ?? []).map(mapListingToCard), [data]);
 
    const goToComparePage = () => {
     navigate("/catalogue/compare"); // <-- navigate to compare page
@@ -90,6 +84,11 @@ const Catalogue = () => {
           </div>
           {error && <p className="text-xs text-rose-500">{error}</p>}
           {isLoading && <p className="text-sm text-muted">Loading listings...</p>}
+          {!isLoading && !error && listings.length === 0 && (
+            <p className="text-sm text-muted">
+              No approved listings available yet. New listings appear after admin approval.
+            </p>
+          )}
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {listings.map((listing) => (
               <ListingCard key={listing.id ?? listing.title} {...listing} />

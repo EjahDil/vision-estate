@@ -10,37 +10,52 @@ const About = () => (
         <div
           className="h-72 bg-cover bg-center"
           style={{
-            backgroundImage:
-              "url(https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=1400&q=80)"
+            backgroundImage:"url(/team/bacground.jpg)"
           }}
         />
       </div>
-      <SectionHeader title="Redefining Luxury Through Immersion" />
+
+      <SectionHeader title="Revolutionizing Real Estate Search in Senegal" />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-6">
           <h3 className="text-lg font-semibold">Our Vision</h3>
           <p className="mt-3 text-sm text-muted">
-            We believe the future of real estate lives in immersive experiences. Vision Estates transforms how luxury
-            properties are discovered, verified, and experienced.
+            We believe the future of real estate lies in trust and transparency. 
+            Vision Estates transforms how properties are discovered, verified, and rented in Senegal.
+            Eliminate rental fraud and restore trust for tenants through systematic verification of every property.
           </p>
         </Card>
         <Card className="p-6">
           <h3 className="text-lg font-semibold">The VR Experience</h3>
           <p className="mt-3 text-sm text-muted">
             Step inside curated properties from anywhere in the world. Our platform combines cinematic visuals with real
-            time agent intelligence.
+            time agent intelligence. Explore certified properties across Senegal from anywhere. Our platform combines immersive virtual tours, physical verification of every property, and artificial intelligence to deliver an unparalleled search experience.
+              Every property is inspected, professionally photographed, and guaranteed 
+            100% accurate.
           </p>
         </Card>
       </div>
       <SectionHeader title="Meet the Team" />
       <div className="grid gap-6 md:grid-cols-3">
         {[
-          { name: "Ethan Carter", role: "CEO" },
-          { name: "Olivia Bennett", role: "Head of Design" },
-          { name: "Noah Thompson", role: "Lead Architect" }
+          { name: "NJINGA MORELLE", role: "CEO", img: "/team/morelle.jpeg" },
+          { name: "SOULEMANE", role: "Community Manager & Real Estate Expert", img: "/team/soulemene.jpeg" },
+          { name: "CHEMEGNIE CLARISSE", role: "Lead Architect & Community Manager", img: "/team/clarrisee.jpeg" },
+          { name: "MALAMINE", role: "Security Operation Manager", img: "/team/malamine.jpeg" },
+          { name: "TSEMO DANIELLE", role: "DevOps & AI Architect", img: "/team/daneille.jpeg" }
         ].map((person) => (
           <Card key={person.name} className="p-6 text-center">
-            <div className="mx-auto h-20 w-20 rounded-full bg-gradient-to-br from-primary/30 to-accent/40" />
+            <div className="mx-auto h-20 w-20 mb-4">
+              <img 
+                src={person.img} 
+                alt={person.name} 
+                className="h-full w-full rounded-full object-cover shadow-sm border border-border"
+                onError={(e) => { 
+                  const target = e.target as HTMLImageElement; 
+                  target.src = "https://ui-avatars.com/api/?name=" + person.name;
+                }}
+              />
+            </div>
             <p className="mt-4 font-semibold">{person.name}</p>
             <p className="text-sm text-muted">{person.role}</p>
           </Card>

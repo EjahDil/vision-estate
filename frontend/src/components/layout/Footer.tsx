@@ -8,7 +8,7 @@ const Footer = () => (
       <div className="flex flex-wrap gap-6">
         <a href="#">Privacy Policy</a>
         <a href="#">Terms of Service</a>
-        <a href="#">Contact</a>
+        <a href="/messages">Contact</a>
       </div>
       <p className="text-xs">© 2026 Vision Estates. All rights reserved.</p>
     </div>

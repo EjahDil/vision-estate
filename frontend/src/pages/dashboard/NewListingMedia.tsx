@@ -126,6 +126,7 @@
 
 
 import { useState } from "react";
+import type { ChangeEvent } from "react";
 import DashboardShell from "../../components/layout/DashboardShell";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
@@ -133,11 +134,14 @@ import Input from "../../components/ui/Input";
 import Select from "../../components/ui/Select";
 import { agentSidebar } from "../../data/dashboardNav";
 import { agentNav } from "../../data/topNav";
-import { createListing } from "../../api/listings";
+import { createListing, uploadListingImage, type UploadedListingImage } from "../../api/listings";
 import { useMutation } from "../../hooks/useApi";
+import { resolveListingImageUrl } from "../../utils/listing";
 
 const NewListingMedia = () => {
-  const { mutate, isLoading } = useMutation(createListing);
+  const { mutate: createListingMutation, isLoading: isCreating } = useMutation(createListing);
+  const { mutate: uploadImageMutation, isLoading: isUploading } = useMutation(uploadListingImage);
+
   const [form, setForm] = useState({
     title: "",
     location: "",
@@ -147,6 +151,7 @@ const NewListingMedia = () => {
     agreedToTerms: false,
     images: [] as File[],
   });
+  const [uploadedImage, setUploadedImage] = useState<UploadedListingImage | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
    const handleCreate = async () => {
@@ -180,7 +185,8 @@ const NewListingMedia = () => {
       data.append("images", file);
     });
 
-    const listing = await mutate(data);
+    const listing = await createListingMutation(data);
+
 
     setMessage(`Listing created: ${listing.id}`);
   } catch (err) {
@@ -197,13 +203,19 @@ const removeImage = (index: number) => {
 
 
   return (
-    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav} actionLabel="actions.newListing" actionHref="/new-listing-media">
+    <DashboardShell
+      sidebarItems={agentSidebar}
+      navItems={agentNav}
+      actionLabel="actions.newListing"
+      actionHref="/new-listing-media"
+    >
       <div className="space-y-6">
         <h2 className="text-2xl font-semibold">Upload Media & VR</h2>
         <p className="text-sm text-muted">
           Drag and drop high-resolution images to showcase the property.
         </p>
-        <Card className="p-6 space-y-4">
+
+        <Card className="space-y-4 p-6">
           <h3 className="text-sm font-semibold">Listing Details</h3>
           <Input
             label="Title"
@@ -331,9 +343,11 @@ const removeImage = (index: number) => {
             <Button
               variant="accent"
               onClick={handleCreate}
-              disabled={isLoading}
+              disabled={isCreating}
             >
-              {isLoading ? "Creating..." : "Create Listing"}
+              
+           {isCreating ? "Creating..." : "Create Listing"}
+
             </Button>
           </div>
 

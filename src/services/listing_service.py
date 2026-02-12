@@ -1,10 +1,13 @@
 from datetime import datetime, timezone
+from pathlib import Path
+import shutil
+import uuid
 
 from dateutil import parser
-from fastapi import HTTPException, status
+from fastapi import HTTPException, UploadFile, status
 
 from db.database import listings_collection
-from services.mongo_utils import serialize_document, serialize_list, to_object_id
+from services.mongo_utils import serialize_document, to_object_id
 
 
 PUBLIC_PROJECTION = {
@@ -35,6 +38,9 @@ VISIBLE_LISTING_FILTER = {
 }
 
 PENDING_LISTING_FILTER = {"approval_status": "pending"}
+IMAGE_UPLOAD_DIR = Path("static/images")
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+IMAGE_SUFFIX_BY_TYPE = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 
 
 def _normalize_listing_dates(listings: list[dict]) -> list[dict]:
@@ -43,6 +49,81 @@ def _normalize_listing_dates(listings: list[dict]) -> list[dict]:
         if isinstance(date_posted, str):
             listing["date_posted"] = parser.isoparse(date_posted)
     return listings
+
+
+def _normalize_image_filename(value: str | None) -> str | None:
+    if not value:
+        return value
+    if value.startswith("http://") or value.startswith("https://"):
+        return value
+    if value.startswith("/static/images/"):
+        return value.rsplit("/", 1)[-1]
+    if "/" in value:
+        return value.rsplit("/", 1)[-1]
+    return value
+
+
+def _to_image_url(value: str | None) -> str | None:
+    if not value:
+        return value
+    if value.startswith("http://") or value.startswith("https://"):
+        return value
+    if value.startswith("/static/images/"):
+        return value
+    filename = value.rsplit("/", 1)[-1]
+    return f"/static/images/{filename}"
+
+
+def _normalize_listing_media_fields(payload: dict) -> dict:
+    data = payload.copy()
+    if "image_url" in data:
+        data["image_url"] = _normalize_image_filename(data.get("image_url"))
+    if "gallery" in data and isinstance(data.get("gallery"), list):
+        data["gallery"] = [
+            normalized
+            for normalized in (_normalize_image_filename(item) for item in data["gallery"])
+            if normalized
+        ]
+    return data
+
+
+def _serialize_listing_document(listing: dict | None) -> dict | None:
+    serialized = serialize_document(listing)
+    if not serialized:
+        return None
+    serialized["image_url"] = _to_image_url(serialized.get("image_url"))
+    gallery = serialized.get("gallery")
+    if isinstance(gallery, list):
+        serialized["gallery"] = [_to_image_url(image) for image in gallery if image]
+    return serialized
+
+
+def _serialize_listings(listings: list[dict]) -> list[dict]:
+    return [
+        serialized
+        for serialized in (_serialize_listing_document(listing) for listing in listings)
+        if serialized
+    ]
+
+
+def save_listing_image(image: UploadFile) -> dict:
+    if image.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Image must be JPG, PNG, or WEBP",
+        )
+
+    IMAGE_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    suffix = Path(image.filename or "").suffix.lower()
+    if not suffix:
+        suffix = IMAGE_SUFFIX_BY_TYPE.get(image.content_type or "", ".jpg")
+
+    filename = f"{uuid.uuid4().hex}{suffix}"
+    destination = IMAGE_UPLOAD_DIR / filename
+    with destination.open("wb") as output_file:
+        shutil.copyfileobj(image.file, output_file)
+
+    return {"filename": filename, "url": f"/static/images/{filename}"}
 
 
 def _merge_filters(*filters: dict | None) -> dict:
@@ -72,33 +153,33 @@ def _enforce_visible_listing_or_404(listing: dict) -> None:
 def get_public_listings() -> list[dict]:
     listings = list(listings_collection.find(VISIBLE_LISTING_FILTER, PUBLIC_PROJECTION))
     listings = _normalize_listing_dates(listings)
-    return serialize_list(listings)
+    return _serialize_listings(listings)
 
 
 def get_listings_authenticated() -> list[dict]:
     listings = list(listings_collection.find(VISIBLE_LISTING_FILTER, AUTHENTICATED_PROJECTION))
     listings = _normalize_listing_dates(listings)
-    return serialize_list(listings)
+    return _serialize_listings(listings)
 
 
 def list_listings(filters: dict | None = None, limit: int = 50) -> list[dict]:
     query = _merge_filters(filters, VISIBLE_LISTING_FILTER)
     listings = list(listings_collection.find(query).limit(limit))
     listings = _normalize_listing_dates(listings)
-    return serialize_list(listings)
+    return _serialize_listings(listings)
 
 
 def list_my_listings(user: dict, filters: dict | None = None, limit: int = 100) -> list[dict]:
     query = _merge_filters(filters, _scope_filter_for_user(user))
     listings = list(listings_collection.find(query).limit(limit))
     listings = _normalize_listing_dates(listings)
-    return serialize_list(listings)
+    return _serialize_listings(listings)
 
 
 def list_pending_listings(limit: int = 100) -> list[dict]:
     listings = list(listings_collection.find(PENDING_LISTING_FILTER).limit(limit))
     listings = _normalize_listing_dates(listings)
-    return serialize_list(listings)
+    return _serialize_listings(listings)
 
 
 def get_listing(listing_id: str) -> dict:
@@ -107,12 +188,13 @@ def get_listing(listing_id: str) -> dict:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Listing not found")
     _enforce_visible_listing_or_404(listing)
     listing = _normalize_listing_dates([listing])[0]
-    return serialize_document(listing)
+    return _serialize_listing_document(listing)
 
 
 def create_listing(payload: dict, owner_username: str | None = None, owner_role: str | None = None) -> dict:
     now = datetime.now(timezone.utc)
     payload = {k: v for k, v in payload.copy().items() if v is not None}
+    payload = _normalize_listing_media_fields(payload)
     payload.setdefault("created_at", now)
     payload.setdefault("updated_at", now)
     payload.setdefault("status", "active")
@@ -131,11 +213,12 @@ def create_listing(payload: dict, owner_username: str | None = None, owner_role:
 
     result = listings_collection.insert_one(payload)
     listing = listings_collection.find_one({"_id": result.inserted_id})
-    return serialize_document(listing)
+    return _serialize_listing_document(listing)
 
 
 def update_listing(listing_id: str, payload: dict, user: dict) -> dict:
     payload = {k: v for k, v in payload.items() if v is not None}
+    payload = _normalize_listing_media_fields(payload)
     if user.get("role") != "admin":
         payload.pop("approval_status", None)
         payload.pop("reviewed_by", None)
@@ -151,7 +234,7 @@ def update_listing(listing_id: str, payload: dict, user: dict) -> dict:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Operation not permitted")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Listing not found")
     listing = listings_collection.find_one({"_id": to_object_id(listing_id)})
-    return serialize_document(listing)
+    return _serialize_listing_document(listing)
 
 
 def review_listing(listing_id: str, decision: str, reviewer_username: str, review_notes: str | None = None) -> dict:
@@ -173,7 +256,7 @@ def review_listing(listing_id: str, decision: str, reviewer_username: str, revie
     if result.matched_count == 0:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Listing not found")
     listing = listings_collection.find_one({"_id": to_object_id(listing_id)})
-    return serialize_document(listing)
+    return _serialize_listing_document(listing)
 
 
 def delete_listing(listing_id: str, user: dict) -> dict:

@@ -2,7 +2,7 @@ import { apiClient, request } from "./client";
 
 export interface PurchaseRequest {
   listing_id: string;
-  payment_method: string;
+  payment_method?: string;
   identity_card: File;
   offer_price_FCFA?: number;
   message_to_agent?: string;

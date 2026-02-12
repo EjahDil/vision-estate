@@ -20,9 +20,8 @@ const TopNav = ({
   items = [
     { label: "nav.discover", href: "/" },
     { label: "nav.catalogue", href: "/catalogue" },
-    { label: "nav.vrGallery", href: "/vr-gallery" },
     { label: "nav.about", href: "/about" },
-    { label: "nav.contact", href: "/contact" }
+    { label: "nav.contact", href: "/messages" }
   ],
   actionLabel = "nav.signIn",
   actionHref = "/login"
