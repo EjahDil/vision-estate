@@ -7,7 +7,6 @@ import type {
   VRSceneCreate,
   VRSceneResponse
 } from "./types";
-import axios from "axios";
 
 export interface ListingFilters {
   limit?: number;
@@ -36,18 +35,16 @@ export const getListing = (listingId: string) =>
 //   request<ListingResponse>(apiClient.post("/listings", payload));
 
 
-export const createListing = async (
-  data: FormData
-): Promise<ListingResponse> => {
-  const response = await axios.post<ListingResponse>(
-    "/listings",
-    data,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    }
-  );
+export const createListing = async (payload: {
+  title: string;
+  location?: string;
+  price_FCFA?: number;
+  property_type: string;
+  status: string;
+}): Promise<ListingResponse> => {
+  const response = await apiClient.post<ListingResponse>("/listings", payload, {
+    headers: { "Content-Type": "application/json" },
+  });
 
   return response.data;
 };

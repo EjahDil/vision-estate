@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import DashboardShell from "../../components/layout/DashboardShell";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import { adminSidebar, agentSidebar, buyerSidebar } from "../../data/dashboardNav";
@@ -8,6 +7,7 @@ import { adminNav, agentNav, buyerNav } from "../../data/topNav";
 import { createConversation, createMessage, listConversations, listMessages } from "../../api/messages";
 import { useApi } from "../../hooks/useApi";
 import { loadSession } from "../../api/session";
+import AppShell from "../../components/layout/AppShell";
 
 const AGENT_ROLES = new Set(["agent", "owner", "seller"]);
 
@@ -114,69 +114,65 @@ const Messages = () => {
   };
 
   return (
-    <DashboardShell
-      sidebarItems={shellConfig.sidebarItems}
-      navItems={shellConfig.navItems}
-      actionLabel={shellConfig.actionLabel}
-      actionHref={shellConfig.actionHref}
-    >
-      <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
-        <Card className="p-4">
-          <h3 className="text-sm font-semibold">Conversations</h3>
-          {error && <p className="mt-3 text-xs text-rose-500">{error}</p>}
-          {isLoading && <p className="mt-3 text-xs text-muted">Loading conversations...</p>}
-          <div className="mt-4 space-y-3 text-sm text-muted">
-            {(conversations ?? []).map((conversation) => (
-              <button
-                key={conversation.id}
-                className={`w-full rounded-md px-3 py-2 text-left ${
-                  conversation.id === activeConversationId ? "bg-primary text-white" : "bg-surface"
-                }`}
-                onClick={() => setActiveConversationId(conversation.id)}
-              >
-                {getConversationLabel(conversation.participants)}
-                <p className="text-xs opacity-80">Listing: {conversation.listing_id ?? "General"}</p>
-              </button>
-            ))}
-          </div>
-        </Card>
-        <Card className="p-6">
-          <h3 className="text-sm font-semibold">
-            {activeConversation ? getConversationLabel(activeConversation.participants) : "Select a conversation"}
-          </h3>
-          <p className="text-xs text-muted">Listing: {activeConversation?.listing_id ?? "General"}</p>
-          {messagesError && <p className="mt-3 text-xs text-rose-500">{messagesError}</p>}
-          {isMessagesLoading && <p className="mt-3 text-xs text-muted">Loading messages...</p>}
-          <div className="mt-4 space-y-3 text-sm">
-            {(messages ?? []).map((msg) => (
-              <div
-                key={msg.id}
-                className={`max-w-md rounded-lg px-4 py-3 ${
-                  msg.sender_username === session?.user?.username
-                    ? "ml-auto bg-primary text-white"
-                    : "bg-surface text-muted"
-                }`}
-              >
-                {msg.message}
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 space-y-3">
-            <textarea
-              className="h-24 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
-              placeholder="Type your message..."
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-            />
-            {actionError && <p className="text-xs text-rose-500">{actionError}</p>}
-            <div className="flex gap-3">
-              <Button variant="secondary" onClick={reloadMessages}>Refresh</Button>
-              <Button onClick={handleSend}>Send Message</Button>
-            </div>
-          </div>
-        </Card>
+   <AppShell>
+  <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
+    <Card className="p-4">
+      <h3 className="text-sm font-semibold">Conversations</h3>
+      {error && <p className="mt-3 text-xs text-rose-500">{error}</p>}
+      {isLoading && <p className="mt-3 text-xs text-muted">Loading conversations...</p>}
+      <div className="mt-4 space-y-3 text-sm text-muted">
+        {(conversations ?? []).map((conversation) => (
+          <button
+            key={conversation.id}
+            className={`w-full rounded-md px-3 py-2 text-left ${
+              conversation.id === activeConversationId ? "bg-primary text-white" : "bg-surface"
+            }`}
+            onClick={() => setActiveConversationId(conversation.id)}
+          >
+            {getConversationLabel(conversation.participants)}
+            <p className="text-xs opacity-80">Listing: {conversation.listing_id ?? "General"}</p>
+          </button>
+        ))}
       </div>
-    </DashboardShell>
+    </Card>
+    <Card className="p-6">
+      <h3 className="text-sm font-semibold">
+        {activeConversation ? getConversationLabel(activeConversation.participants) : "Select a conversation"}
+      </h3>
+      <p className="text-xs text-muted">Listing: {activeConversation?.listing_id ?? "General"}</p>
+      {messagesError && <p className="mt-3 text-xs text-rose-500">{messagesError}</p>}
+      {isMessagesLoading && <p className="mt-3 text-xs text-muted">Loading messages...</p>}
+      <div className="mt-4 space-y-3 text-sm">
+        {(messages ?? []).map((msg) => (
+          <div
+            key={msg.id}
+            className={`max-w-md rounded-lg px-4 py-3 ${
+              msg.sender_username === session?.user?.username
+                ? "ml-auto bg-primary text-white"
+                : "bg-surface text-muted"
+            }`}
+          >
+            {msg.message}
+          </div>
+        ))}
+      </div>
+      <div className="mt-6 space-y-3">
+        <textarea
+          className="h-24 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
+          placeholder="Type your message..."
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+        />
+        {actionError && <p className="text-xs text-rose-500">{actionError}</p>}
+        <div className="flex gap-3">
+          <Button variant="secondary" onClick={reloadMessages}>Refresh</Button>
+          <Button onClick={handleSend}>Send Message</Button>
+        </div>
+      </div>
+    </Card>
+  </div>
+</AppShell>
+
   );
 };
 

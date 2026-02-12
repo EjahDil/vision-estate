@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import AuthLayout from "../../components/layout/AuthLayout";
 import Input from "../../components/ui/Input";
@@ -18,6 +18,7 @@ const Register = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -40,6 +41,17 @@ const Register = () => {
       heading="Create your account"
       subtitle="Join Vision Estates to explore luxury properties and immersive experiences."
     >
+
+      <div className="absolute top-6 left-6">
+        <Button
+          variant="secondary"
+          onClick={() => navigate("/")}
+          className="text-sm px-4 py-2"
+        >
+          ← Back to Home
+        </Button>
+      </div>
+
       <form className="space-y-5" onSubmit={handleSubmit}>
         <Input
           label="Username"

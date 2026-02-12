@@ -253,11 +253,16 @@ const ListingDetail = () => {
                       />
                 <Button variant="secondary" onClick={handleSave}>Save Listing</Button>
 
-          <LinkButton
-          to="/vr-gallery"
-          label="VR-View"
-          variant="accent"
-        />
+                  <LinkButton
+                  to="/vr-gallery"
+                  label="VR-View"
+                  variant="accent"
+                />
+                  <LinkButton
+              to="/schedule-viewing"
+              label="Schedule Viewing"
+              variant="primary"
+                />
               </div>
               {actionMessage && <p className="mt-3 text-xs text-muted">{actionMessage}</p>}
             </Card>

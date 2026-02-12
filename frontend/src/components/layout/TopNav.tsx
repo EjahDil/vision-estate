@@ -40,78 +40,99 @@ const TopNav = ({
 
   return (
     <header className="border-b border-border/70 bg-surface/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-3 text-lg font-semibold text-ink">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-white">V</span>
-          Vision Estates
-        </Link>
-        <nav className="hidden items-center gap-6 text-sm font-semibold text-muted md:flex">
-          {items.map((item) => (
-            <NavLink
-              key={item.href}
-              to={item.href}
-              className={({ isActive }) =>
-                clsx("transition", isActive ? "text-ink" : "hover:text-ink")
-              }
+  <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    {/* Logo */}
+    <Link to="/" className="flex items-center gap-3 text-lg font-semibold text-ink">
+      <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-white">V</span>
+      Vision Estates
+    </Link>
+
+    {/* Navigation Links */}
+    <nav className="hidden items-center gap-6 text-sm font-semibold text-muted md:flex">
+      {items.map((item) => (
+        <NavLink
+          key={item.href}
+          to={item.href}
+          className={({ isActive }) =>
+            clsx("transition", isActive ? "text-ink" : "hover:text-ink")
+          }
+        >
+          {t(item.label)}
+        </NavLink>
+      ))}
+    </nav>
+
+    {/* Right side controls */}
+    <div className="flex items-center gap-3">
+      <LanguageToggle />
+      <ThemeToggle />
+
+      {isAuthenticated ? (
+        <>
+          {/* User info */}
+          <div className="hidden sm:block rounded-md border border-border px-3 py-1 text-right">
+            <p className="text-xs font-semibold text-ink">{session?.user?.username}</p>
+            <p className="text-[10px] uppercase tracking-wide text-muted">{session?.user?.role}</p>
+            <p className="text-[10px] text-muted">{session?.user?.email}</p>
+          </div>
+
+          {/* Authenticated buttons */}
+          <div className="flex items-center gap-2">
+            {/* Feedback button */}
+            <Link
+              to="/post-viewing-feedback"
+              className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
             >
-              {t(item.label)}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <LanguageToggle />
-          <ThemeToggle />
-          {isAuthenticated ? (
-            <>
-              <div className="hidden rounded-md border border-border px-3 py-1 text-right sm:block">
-                <p className="text-xs font-semibold text-ink">{session?.user?.username}</p>
-                <p className="text-[10px] uppercase tracking-wide text-muted">
-                  {session?.user?.role}
-                </p>
-                <p className="text-[10px] text-muted">{session?.user?.email}</p>
-              </div>
-              {!isAuthAction && (
-                <Link
-                  to={actionHref}
-                  className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
-                >
-                  {t(actionLabel)}
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
-              >
-                {t("nav.signOut")}
-              </button>
-            </>
-          ) : isAuthAction ? (
-            <>
+              Feedback
+            </Link>
+
+            {/* Optional action button if not login */}
+            {!isAuthAction && (
               <Link
-                to="/login"
-                className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
-              >
-                {t("nav.signIn")}
-              </Link>
-              <Link
-                to="/register"
+                to={actionHref}
                 className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
               >
-                {t("nav.signUp")}
+                {t(actionLabel)}
               </Link>
-            </>
-          ) : (
-            <Link
-              to={actionHref}
-              className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+            )}
+
+            {/* Sign Out button */}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
             >
-              {t(actionLabel)}
-            </Link>
-          )}
-        </div>
-      </div>
-    </header>
+              {t("nav.signOut")}
+            </button>
+          </div>
+        </>
+      ) : isAuthAction ? (
+        <>
+          <Link
+            to="/login"
+            className="rounded-md border border-border px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
+          >
+            {t("nav.signIn")}
+          </Link>
+          <Link
+            to="/register"
+            className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+          >
+            {t("nav.signUp")}
+          </Link>
+        </>
+      ) : (
+        <Link
+          to={actionHref}
+          className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+        >
+          {t(actionLabel)}
+        </Link>
+      )}
+    </div>
+  </div>
+</header>
+
   );
 };
 

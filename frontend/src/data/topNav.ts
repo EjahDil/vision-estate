@@ -24,5 +24,9 @@ export const buyerNav = [
 export const adminNav = [
   { label: "Admin Dashboard", href: "/admin/dashboard" },
   { label: "Approvals", href: "/admin/listing-approvals" },
-  { label: "Messages", href: "/messages" }
+  { label: "Feedback History", href: "/feedback-history" },
+   { label: "Dashboard", href: "/agent-performance" },
+  { label: "Listings", href: "/listing-management" },
+  { label: "Offers", href: "/offer-management" },
+  { label: "Analytics", href: "/listing-analytics" }
 ];

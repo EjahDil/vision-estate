@@ -62,6 +62,17 @@ const Login = () => {
       heading="Welcome back"
       subtitle="Sign in to access immersive listings and your saved properties."
     >
+
+      <div className="absolute top-6 left-6">
+        <Button
+          variant="secondary"
+          onClick={() => navigate("/")}
+          className="text-sm px-4 py-2"
+        >
+          ← Back to Home
+        </Button>
+      </div>
+
       <form className="space-y-5" onSubmit={handleSubmit}>
         <Input
           label="Username"

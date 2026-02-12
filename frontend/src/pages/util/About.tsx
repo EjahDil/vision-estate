@@ -2,8 +2,14 @@ import AppShell from "../../components/layout/AppShell";
 import SectionHeader from "../../components/sections/SectionHeader";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
+import { useNavigate } from "react-router-dom";
 
-const About = () => (
+const About = () => {
+
+  const navigate = useNavigate();
+  
+  return (
+
   <AppShell>
     <section className="space-y-8">
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -62,10 +68,16 @@ const About = () => (
         ))}
       </div>
       <div className="flex justify-center">
-        <Button variant="accent">Join the Future of Real Estate</Button>
+        <Button
+      variant="accent"
+      onClick={() => navigate("/contact")}
+    >
+      Join the Future of Real Estate
+    </Button>
       </div>
     </section>
   </AppShell>
 );
+}
 
 export default About;
