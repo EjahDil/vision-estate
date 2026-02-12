@@ -48,8 +48,6 @@ const AppRoutes = () => (
       <Route path="/" element={<Home />} />
       <Route path="/catalogue" element={<Catalogue />} />
       <Route path="/catalogue/compare" element={<CompareListings />} />
-      <Route path="/catalogue/:id" element={<ListingDetail />} />
-      <Route path="/vr-gallery" element={<VRGallery />} />
       <Route path="/vr-configurator" element={<VRConfigurator />} />
       <Route path="/map-search" element={<MapSearch />} />
       <Route path="/about" element={<About />} />
@@ -61,6 +59,8 @@ const AppRoutes = () => (
         <Route path="/closing-checklist" element={<ClosingChecklist />} />
         <Route path="/purchase-verification" element={<PurchaseVerification />} />
         <Route path="/saved" element={<SavedProperties />} />
+        <Route path="/catalogue/:id" element={<ListingDetail />} />
+        <Route path="/vr-gallery" element={<VRGallery />} />
         <Route path="/feedback-history" element={<FeedbackHistory />} />
         <Route path="/post-viewing-feedback" element={<PostViewingFeedback />} />
         <Route path="/offer-details" element={<OfferDetails />} />

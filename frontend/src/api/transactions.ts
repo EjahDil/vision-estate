@@ -17,20 +17,22 @@ export interface RentalRequest {
   message_to_agent?: string;
 }
 
-const buildFormData = (payload: PurchaseRequest | RentalRequest | Record<string, unknown>) => {
+const buildFormData = <T extends Record<string, any>>(payload: T) => {
   const formData = new FormData();
-  Object.entries(payload as unknown as Record<string, unknown>).forEach(([key, value]) => {
-    if (value === undefined || value === null) {
-      return;
-    }
+
+  Object.entries(payload).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+
     if (value instanceof File) {
       formData.append(key, value);
-      return;
+    } else {
+      formData.append(key, String(value));
     }
-    formData.append(key, String(value));
   });
+
   return formData;
 };
+
 
 export const submitPurchaseRequest = (payload: PurchaseRequest) => {
   const formData = buildFormData(payload);

@@ -35,7 +35,7 @@ const Home = () => {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <LinkButton to="/catalogue" label={t("actions.exploreCatalogue")} size="lg" />
-            <LinkButton to="/vr-gallery" label={t("actions.enterVr")} variant="secondary" size="lg" />
+            {/* <LinkButton to="/vr-gallery" label={t("actions.enterVr")} variant="secondary" size="lg" /> */}
           </div>
         </div>
       </section>

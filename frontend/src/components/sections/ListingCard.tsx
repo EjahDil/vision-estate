@@ -1,7 +1,8 @@
 import Card from "../ui/Card";
 import Button from "../ui/Button";
-import LinkButton from "../ui/LinkButton";
 import { formatCurrency } from "../../utils/format";
+import { loadSession } from "../../api";
+import { useNavigate } from "react-router-dom";
 
 export interface ListingCardProps {
   id?: string;
@@ -24,28 +25,38 @@ const resolvePrice = (price: ListingCardProps["price"], currency?: string | null
 };
 
 const ListingCard = ({ id, title, location, price, currency, image, href }: ListingCardProps) => {
+  const navigate = useNavigate();
   const resolvedHref = href ?? (id ? `/catalogue/${id}` : undefined);
   const displayPrice = resolvePrice(price, currency);
 
+  const handleViewDetails = () => {
+    const session = loadSession();
+    if (!session) {
+      navigate("/login"); 
+      return;
+    }
+    if (resolvedHref) {
+      navigate(resolvedHref);
+    }
+  };
+
   return (
-  <Card className="overflow-hidden">
-    <div
-      className="h-40 w-full bg-cover bg-center"
-      style={{ backgroundImage: `url(${image ?? ""})` }}
-    />
-    <div className="p-4">
-      <p className="text-sm font-semibold text-ink">{title}</p>
-      <p className="text-xs text-muted">{location ?? "Location TBD"}</p>
-      <p className="mt-2 text-sm font-semibold text-primary">{displayPrice}</p>
-      <div className="mt-4">
-        {resolvedHref ? (
-          <LinkButton to={resolvedHref} label="View Details" variant="secondary" size="sm" />
-        ) : (
-          <Button variant="secondary" size="sm">View Details</Button>
-        )}
+    <Card className="overflow-hidden">
+      <div
+        className="h-40 w-full bg-cover bg-center"
+        style={{ backgroundImage: `url(${image ?? ""})` }}
+      />
+      <div className="p-4">
+        <p className="text-sm font-semibold text-ink">{title}</p>
+        <p className="text-xs text-muted">{location ?? "Location TBD"}</p>
+        <p className="mt-2 text-sm font-semibold text-primary">{displayPrice}</p>
+        <div className="mt-4">
+          <Button variant="secondary" size="sm" onClick={handleViewDetails}>
+            View Details
+          </Button>
+        </div>
       </div>
-    </div>
-  </Card>
+    </Card>
   );
 };
 
