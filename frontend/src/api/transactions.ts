@@ -19,7 +19,7 @@ export interface RentalRequest {
 
 const buildFormData = (payload: PurchaseRequest | RentalRequest | Record<string, unknown>) => {
   const formData = new FormData();
-  Object.entries(payload as Record<string, unknown>).forEach(([key, value]) => {
+  Object.entries(payload as unknown as Record<string, unknown>).forEach(([key, value]) => {
     if (value === undefined || value === null) {
       return;
     }

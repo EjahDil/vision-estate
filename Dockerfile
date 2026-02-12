@@ -30,12 +30,9 @@ USER appuser
 
 EXPOSE 8000
 
-<<<<<<< HEAD
 CMD ["gunicorn", "src.main:app", \
      "--workers", "4", \
      "--worker-class", "uvicorn.workers.UvicornWorker", \
      "--bind", "0.0.0.0:8000", \
      "--timeout", "120"]
-=======
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
->>>>>>> 8519ff3fcb707c91a74da81319a2ce0aa0a60a0d
+
