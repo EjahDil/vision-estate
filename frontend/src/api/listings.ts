@@ -17,6 +17,11 @@ export interface ListingFilters {
   status?: string;
 }
 
+export interface UploadedListingImage {
+  filename: string;
+  url: string;
+}
+
 export const listListings = (filters: ListingFilters = {}) =>
   request<ListingResponse[]>(apiClient.get("/listings", { params: filters }));
 
@@ -52,3 +57,13 @@ export const listPendingListings = (limit = 100) =>
 
 export const reviewListing = (listingId: string, payload: ListingApprovalUpdate) =>
   request<ListingResponse>(apiClient.patch(`/listings/admin/${listingId}/approval`, payload));
+
+export const uploadListingImage = (image: File) => {
+  const formData = new FormData();
+  formData.append("image", image);
+  return request<UploadedListingImage>(
+    apiClient.post("/listings/images/upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" }
+    })
+  );
+};

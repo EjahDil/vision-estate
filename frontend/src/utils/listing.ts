@@ -3,9 +3,25 @@ import { formatCurrency } from "./format";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=80";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
+
+export const resolveListingImageUrl = (image?: string | null) => {
+  if (!image) {
+    return null;
+  }
+  if (image.startsWith("http://") || image.startsWith("https://")) {
+    return image;
+  }
+  if (image.startsWith("/")) {
+    return `${API_BASE_URL}${image}`;
+  }
+  return `${API_BASE_URL}/static/images/${image}`;
+};
 
 export const getListingImage = (listing: ListingResponse) =>
-  listing.image_url || listing.gallery?.[0] || FALLBACK_IMAGE;
+  resolveListingImageUrl(listing.image_url) ||
+  resolveListingImageUrl(listing.gallery?.[0]) ||
+  FALLBACK_IMAGE;
 
 export const getListingPrice = (listing: ListingResponse) => {
   if (listing.price_usd) {
@@ -36,4 +52,3 @@ export const mapListingToCard = (listing: ListingResponse) => {
     image: getListingImage(listing)
   };
 };
-

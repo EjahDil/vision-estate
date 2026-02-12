@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 
 from schemas.schemas import ListingApprovalUpdate, ListingCreate, ListingUpdate
 from security.auth import get_current_user, role_required
@@ -69,6 +69,14 @@ def review_listing(
         reviewer_username=user.get("username"),
         review_notes=payload.review_notes,
     )
+
+
+@router.post("/images/upload")
+def upload_listing_image(
+    image: UploadFile = File(...),
+    _user: dict = Depends(role_required(["admin", "agent", "owner", "seller"])),
+):
+    return listing_service.save_listing_image(image)
 
 
 @router.post("")

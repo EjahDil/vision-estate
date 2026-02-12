@@ -106,7 +106,7 @@ const ListingDetail = () => {
               <p className="mt-2 text-sm text-muted">{listing.location ?? "Location TBD"}</p>
               <div className="mt-6 flex flex-col gap-3">
                 <LinkButton
-                  to={`/messages?listingId=${listing.id}${listing.owner_username ? `&agent=${listing.owner_username}` : ""}`}
+                  to={`/messages?listingId=${listing.id}${listing.owner_username ? `&recipient=${listing.owner_username}` : ""}`}
                   label="Contact Agent"
                 />
                 <Button variant="secondary" onClick={handleSave}>Save Listing</Button>
