@@ -247,17 +247,10 @@ const ListingDetail = () => {
               <h2 className="mt-1 text-2xl font-semibold">{listing.title}</h2>
               <p className="mt-2 text-sm text-muted">{listing.location ?? "Location TBD"}</p>
               <div className="mt-6 flex flex-col gap-3">
-<<<<<<< HEAD
                  <LinkButton
                         to="/purchase-verification"
                         label="Contact Agent"
                       />
-=======
-                <LinkButton
-                  to={`/messages?listingId=${listing.id}${listing.owner_username ? `&recipient=${listing.owner_username}` : ""}`}
-                  label="Contact Agent"
-                />
->>>>>>> ad66d6e6f5eac4822877c1864b1b76f82d70e5f2
                 <Button variant="secondary" onClick={handleSave}>Save Listing</Button>
 
           <LinkButton
