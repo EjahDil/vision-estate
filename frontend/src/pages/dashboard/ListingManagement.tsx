@@ -25,7 +25,7 @@ const ListingManagement = () => {
   };
 
   return (
-    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav} actionLabel="actions.newListing" actionHref="/new-listing-media">
+    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-semibold">Listings</h2>

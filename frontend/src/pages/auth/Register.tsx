@@ -25,9 +25,14 @@ const Register = () => {
     setError(null);
     setSuccess(null);
     setIsLoading(true);
+
     try {
       const message = await registerUser(form);
       setSuccess(message);
+
+      // Redirect to login page after successful registration
+      navigate("/login");
+      
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to create account.");
     } finally {
@@ -41,7 +46,6 @@ const Register = () => {
       heading="Create your account"
       subtitle="Join Vision Estates to explore luxury properties and immersive experiences."
     >
-
       <div className="absolute top-6 left-6">
         <Button
           variant="secondary"

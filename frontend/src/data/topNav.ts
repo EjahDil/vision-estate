@@ -7,8 +7,8 @@ export const publicNav = [
 ];
 
 export const agentNav = [
-  { label: "Dashboard", href: "/agent-performance" },
-  { label: "Listings", href: "/listing-management" },
+  // { label: "Dashboard", href: "/agent-performance" },
+  // { label: "Listings", href: "/listing-management" },
   { label: "Offers", href: "/offer-management" },
   { label: "Analytics", href: "/listing-analytics" },
 ];
@@ -23,9 +23,9 @@ export const buyerNav = [
 export const adminNav = [
   { label: "Admin Dashb", href: "/admin/dashboard" },
   { label: "Approvals", href: "/admin/listing-approvals" },
-  { label: "Feedback His", href: "/feedback-history" },
-   { label: "Dashboard", href: "/agent-performance" },
-  { label: "Offers", href: "/offer-management" },
-  { label: "Analytics", href: "/listing-analytics" },
-  { label: "Resources", href: "/vr-configurator" }
+  { label: "Feedback His", href: "/admin/feedback-history" },
+   { label: "Agent Dashboard", href: "/admin/agent-performance" },
+  { label: "Analytics", href: "/admin/listing-analytics" },
+  { label: "Resources", href: "/vr-configurator" },
+  { label: "Listings", href: "/admin/listing-management" },
 ];

@@ -71,8 +71,15 @@ export const upsertVrScene = (listingId: string, payload: VRSceneCreate) =>
 export const listPendingListings = (limit = 100) =>
   request<ListingResponse[]>(apiClient.get("/listings/admin/pending", { params: { limit } }));
 
+// export const reviewListing = (listingId: string, payload: ListingApprovalUpdate) =>
+//   request<ListingResponse>(apiClient.patch(`/listings/admin/${listingId}/approval`, payload));
+
 export const reviewListing = (listingId: string, payload: ListingApprovalUpdate) =>
-  request<ListingResponse>(apiClient.patch(`/listings/admin/${listingId}/approval`, payload));
+  request<ListingResponse>(apiClient.patch(`/listings/admin/${listingId}/approval`, {
+    status: payload.decision === "approved" ? "approved" : "rejected",
+    published: payload.decision === "approved"
+  }));
+
 
 export const uploadListingImage = (image: File) => {
   const formData = new FormData();

@@ -28,11 +28,15 @@ import ListingManagement from "./pages/dashboard/ListingManagement";
 import ListingAnalytics from "./pages/dashboard/ListingAnalytics";
 import OfferManagement from "./pages/dashboard/OfferManagement";
 import OfferReview from "./pages/dashboard/OfferReview";
-import AgentPerformance from "./pages/dashboard/AdminAgentPerformance";
+import AgentPerformance from "./pages/dashboard/AgentPerformance";
 import AdminAgentPerformance from "./pages/dashboard/AdminAgentPerformance";
 import NewListingMedia from "./pages/dashboard/NewListingMedia";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import AdminListingApprovals from "./pages/dashboard/AdminListingApprovals";
+import AdminFeedbackHistory from "./pages/dashboard/AdminFeedbackHistory";
+import SecurityVerifier from "./pages/settings/security";
+import AdminListingManagement from "./pages/dashboard/AdminListingManagement";
+import AdminListingAnalytics from "./pages/dashboard/AdminListingAnalytics";
 
 const RequireAuth = () => {
   const location = useLocation();
@@ -70,7 +74,6 @@ const AppRoutes = () => (
       <Route path="/" element={<Home />} />
       <Route path="/catalogue" element={<Catalogue />} />
       <Route path="/catalogue/compare" element={<CompareListings />} />
-      <Route path="/vr-configurator" element={<VRConfigurator />} />
       <Route path="/map-search" element={<MapSearch />} />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
@@ -80,6 +83,7 @@ const AppRoutes = () => (
       <Route element={<RequireAuth />}>
         <Route path="/closing-checklist" element={<ClosingChecklist />} />
         <Route path="/purchase-verification" element={<PurchaseVerification />} />
+        <Route path="/e-2fa-verify" element={<SecurityVerifier/>} />
         <Route path="/saved" element={<SavedProperties />} />
         <Route path="/catalogue/:id" element={<ListingDetail />} />
         <Route path="/vr-gallery" element={<VRGallery />} />
@@ -92,18 +96,24 @@ const AppRoutes = () => (
         <Route path="/counter-offer-negotiation" element={<CounterOfferNegotiation />} />
         <Route path="/schedule-viewing" element={<ScheduleViewing />} />
         <Route path="/messages" element={<Messages />} />
-        <Route element={<RequireRole allowedRoles={["admin", "agent", "owner", "seller"]} />}>
-          <Route path="/listing-management" element={<ListingManagement />} />
-          <Route path="/listing-analytics" element={<ListingAnalytics />} />
+        <Route element={<RequireRole allowedRoles={["agent"]} />}>
+          {/* <Route path="/listing-management" element={<ListingManagement />} /> */}
+          {/* <Route path="/listing-analytics" element={<ListingAnalytics />} /> */}
           <Route path="/offer-management" element={<OfferManagement />} />
           <Route path="/offer-review/:offerId?" element={<OfferReview />} />
-          <Route path="/agent-performance" element={<AgentPerformance />} />
+          {/* <Route path="/agent-performance" element={<AgentPerformance />} /> */}
           <Route path="/new-listing-media" element={<NewListingMedia />} />
+          <Route path="/feedback-history" element={<FeedbackHistory />} />
         </Route>
         <Route element={<RequireRole allowedRoles={["admin"]} />}>
+          <Route path="/admin/listing-management" element={<AdminListingManagement />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/listing-approvals" element={<AdminListingApprovals />} />
-          <Route path="/agent-performance" element={<AdminAgentPerformance />} />
+          <Route path="/admin/agent-performance" element={<AdminAgentPerformance />} />
+          <Route path="/admin/feedback-history" element={<AdminFeedbackHistory />} />
+          <Route path="/vr-configurator" element={<VRConfigurator />} />
+          <Route path="/admin/listing-analytics" element={<AdminListingAnalytics />} />
+          <Route path="/new-listing-media" element={<NewListingMedia />} />
         </Route>
       </Route>
     </Routes>

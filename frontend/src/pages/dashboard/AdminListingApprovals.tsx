@@ -14,17 +14,20 @@ interface ReviewPayload {
 }
 
 const AdminListingApprovals = () => {
+  // Fetch pending listings
   const { data, isLoading, error, reload } = useApi(() => listPendingListings(), []);
+
+  // Mutation for approving/rejecting listings
   const { mutate: mutateReview, isLoading: isReviewing } = useMutation(
-    ({ listingId, decision }: ReviewPayload) =>
-      reviewListing(listingId, {
-        decision
-      })
+    ({ listingId, decision }: ReviewPayload) => reviewListing(listingId, { decision })
   );
+
   const [message, setMessage] = useState<string | null>(null);
 
+  // Memoize pending listings
   const pendingListings = useMemo(() => data ?? [], [data]);
 
+  // Handle approve/reject actions
   const handleReview = async (payload: ReviewPayload) => {
     setMessage(null);
     try {
@@ -34,7 +37,7 @@ const AdminListingApprovals = () => {
           ? "Listing approved successfully."
           : "Listing rejected successfully."
       );
-      reload();
+      reload(); // Refresh the pending listings
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Unable to update listing approval.");
     }
@@ -48,6 +51,7 @@ const AdminListingApprovals = () => {
           <p className="text-sm text-muted">Pending: {pendingListings.length}</p>
         </div>
 
+        {/* Display messages */}
         {message && <p className="text-xs text-muted">{message}</p>}
         {error && <p className="text-xs text-rose-500">{error}</p>}
         {isLoading && <p className="text-sm text-muted">Loading pending listings...</p>}
@@ -64,45 +68,52 @@ const AdminListingApprovals = () => {
               </tr>
             </thead>
             <tbody>
-              {pendingListings.map((listing) => {
-                const price = getListingPrice(listing);
-                return (
-                  <tr key={listing.id} className="border-t border-border/70">
-                    <td className="px-4 py-4">
-                      <p className="font-semibold">{listing.title ?? "Untitled"}</p>
-                      <p className="text-xs text-muted">{listing.location ?? "No location"}</p>
-                    </td>
-                    <td className="px-4 py-4">{listing.owner_username ?? "Unknown"}</td>
-                    <td className="px-4 py-4">{price.label}</td>
-                    <td className="px-4 py-4">{listing.created_at?.slice(0, 10) ?? "-"}</td>
-                    <td className="px-4 py-4">
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          disabled={isReviewing}
-                          onClick={() => handleReview({ listingId: listing.id, decision: "approved" })}
-                        >
-                          Approve
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={isReviewing}
-                          onClick={() => handleReview({ listingId: listing.id, decision: "rejected" })}
-                        >
-                          Reject
-                        </Button>
-                      </div>
+              {pendingListings.length > 0 ? (
+                pendingListings.map((listing) => {
+                  const price = getListingPrice(listing);
+                  return (
+                    <tr key={listing.id} className="border-t border-border/70">
+                      <td className="px-4 py-4">
+                        <p className="font-semibold">{listing.title ?? "Untitled"}</p>
+                        <p className="text-xs text-muted">{listing.location ?? "No location"}</p>
+                      </td>
+                      <td className="px-4 py-4">{listing.owner_username ?? "Unknown"}</td>
+                      <td className="px-4 py-4">{price.label}</td>
+                      <td className="px-4 py-4">{listing.created_at?.slice(0, 10) ?? "-"}</td>
+                      <td className="px-4 py-4">
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            disabled={isReviewing}
+                            onClick={() =>
+                              handleReview({ listingId: listing.id, decision: "approved" })
+                            }
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={isReviewing}
+                            onClick={() =>
+                              handleReview({ listingId: listing.id, decision: "rejected" })
+                            }
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                !isLoading && (
+                  <tr>
+                    <td className="px-4 py-8 text-sm text-muted" colSpan={5}>
+                      No listings are waiting for admin approval.
                     </td>
                   </tr>
-                );
-              })}
-              {!isLoading && pendingListings.length === 0 && (
-                <tr>
-                  <td className="px-4 py-8 text-sm text-muted" colSpan={5}>
-                    No listings are waiting for admin approval.
-                  </td>
-                </tr>
+                )
               )}
             </tbody>
           </table>

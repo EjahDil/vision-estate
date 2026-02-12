@@ -12,7 +12,7 @@ const AgentPerformance = () => {
   const recentInquiries = Array.isArray(data?.recent_inquiries) ? data?.recent_inquiries : [];
 
   return (
-    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav} actionLabel="actions.newListing" actionHref="/new-listing-media">
+    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav}>
       <div className="space-y-8">
         <h2 className="text-2xl font-semibold">Agent Performance Dashboard</h2>
         {error && <p className="text-xs text-rose-500">{error}</p>}

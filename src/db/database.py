@@ -7,7 +7,7 @@ from core import config
 
 config.load_env()
 
-MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
+MONGODB_URI = os.getenv("MONGODB_URI")
 MONGODB_DB = os.getenv("MONGODB_DB", "visionestate_db")
 
 client = MongoClient(MONGODB_URI, server_api=ServerApi("1"))

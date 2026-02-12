@@ -8,6 +8,8 @@ import { agentSidebar } from "../../data/dashboardNav";
 import { agentNav } from "../../data/topNav";
 import { createListing, uploadListingImage, UploadedListingImage } from "../../api/listings";
 import { useMutation } from "../../hooks/useApi";
+import { useNavigate } from "react-router-dom";
+
 
 
 const NewListingMedia = () => {
@@ -23,36 +25,42 @@ const NewListingMedia = () => {
   const [message, setMessage] = useState<string | null>(null);
   const [uploadedImages, setUploadedImages] = useState<UploadedListingImage[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const navigate = useNavigate();
 
-const handleCreate = async () => {
-  if (!form.title) {
-    setMessage("Listing title is required.");
-    return;
-  }
+  const handleCreate = async () => {
+    if (!form.title) {
+      setMessage("Listing title is required.");
+      return;
+    }
+    if (!form.agreedToTerms) {
+      setMessage("You must agree to the terms and conditions.");
+      return;
+    }
 
-  if (!form.agreedToTerms) {
-    setMessage("You must agree to the terms and conditions.");
-    return;
-  }
+    setMessage(null);
 
-  setMessage(null);
+    try {
+      const payload = {
+        title: form.title,
+        location: form.location || undefined,
+        price_FCFA: form.price_FCFA ? Number(form.price_FCFA) : undefined,
+        property_type: form.property_type,
+        images: uploadedImages.map((img) => img.url),
+        status: "pending", // important for admin approval workflow
+      };
 
-  try {
-    const payload = {
-      title: form.title,
-      location: form.location || undefined,
-      price_FCFA: form.price_FCFA ? Number(form.price_FCFA) : undefined,
-      property_type: form.property_type,
-      status: form.status,
-    };
+      const listing = await mutate(payload);
 
-    const listing = await mutate(payload);
+      setMessage(
+        `Listing created successfully and awaiting admin approval. Listing ID: ${listing.id}`
+      );
 
-    setMessage(`Listing created: ${listing.id}`);
-  } catch (err) {
-    setMessage(err instanceof Error ? err.message : "Unable to create listing.");
-  }
-};
+      // Optional: Redirect agent to dashboard after submission
+      navigate("/agent/dashboard");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Unable to create listing.");
+    }
+  };
 
 // const removeImage = (index: number) => {
 //   setForm((prev) => ({

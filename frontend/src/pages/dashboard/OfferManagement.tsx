@@ -16,7 +16,7 @@ const OfferManagement = () => {
     : [];
 
   return (
-    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav} actionLabel="actions.newListing" actionHref="/new-listing-media">
+    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav}>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
           <h2 className="text-2xl font-semibold">Offer Management</h2>

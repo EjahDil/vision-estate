@@ -16,7 +16,7 @@ const About = () => {
         <div
           className="h-72 bg-cover bg-center"
           style={{
-            backgroundImage:"url(/team/bacground.jpg)"
+            backgroundImage:"url(/images/aboutImage.jpg)"
           }}
         />
       </div>

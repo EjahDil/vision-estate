@@ -1,7 +1,7 @@
 import DashboardShell from "../../components/layout/DashboardShell";
 import Card from "../../components/ui/Card";
-import { adminSidebar} from "../../data/dashboardNav";
-import { adminNav } from "../../data/topNav";
+import { agentSidebar} from "../../data/dashboardNav";
+import { agentNav } from "../../data/topNav";
 import { listMyFeedback } from "../../api/feedback";
 import type { FeedbackResponse } from "../../api/types";
 import { useApi } from "../../hooks/useApi";
@@ -11,7 +11,7 @@ const FeedbackHistory = () => {
   const feedbacks = data ?? [];
 
   return (
-    <DashboardShell sidebarItems={adminSidebar} navItems={adminNav} actionLabel="nav.signIn" actionHref="/login">
+    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav} actionLabel="nav.signIn" actionHref="/login">
       <div className="space-y-6">
         <h2 className="text-2xl font-semibold">Feedback History</h2>
         {error && <p className="text-xs text-rose-500">{error}</p>}

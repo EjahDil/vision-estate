@@ -30,12 +30,14 @@ AUTHENTICATED_PROJECTION = {
     "listing_url": 1,
 }
 
+
 VISIBLE_LISTING_FILTER = {
-    "$or": [
-        {"approval_status": "approved"},
-        {"approval_status": {"$exists": False}},
+    "$and": [
+        {"$or": [{"approval_status": "approved"}, {"approval_status": {"$exists": False}}]},
+        {"status": {"$nin": ["pending", "rejected"]}}
     ]
 }
+
 
 PENDING_LISTING_FILTER = {"approval_status": "pending"}
 IMAGE_UPLOAD_DIR = Path("static/images")

@@ -6,7 +6,7 @@ import { adminNav } from "../../data/topNav";
 import { getAgentPerformance } from "../../api/analytics";
 import { useApi } from "../../hooks/useApi";
 
-const AgentPerformance = () => {
+const AdminAgentPerformance = () => {
   const { data, isLoading, error } = useApi(() => getAgentPerformance(), []);
 
   const recentInquiries = Array.isArray(data?.recent_inquiries) ? data?.recent_inquiries : [];
@@ -50,4 +50,4 @@ const AgentPerformance = () => {
   );
 };
 
-export default AgentPerformance;
+export default AdminAgentPerformance;
