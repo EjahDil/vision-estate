@@ -4,7 +4,6 @@ import LinkButton from "../components/ui/LinkButton";
 import FeatureCard from "../components/sections/FeatureCard";
 import ListingCard from "../components/sections/ListingCard";
 import SectionHeader from "../components/sections/SectionHeader";
-import { featuredListings } from "../data/listings";
 import { listListings } from "../api/listings";
 import { useApi } from "../hooks/useApi";
 import { mapListingToCard } from "../utils/listing";
@@ -12,8 +11,7 @@ import { mapListingToCard } from "../utils/listing";
 const Home = () => {
   const { t } = useTranslation();
   const { data: listings, isLoading, error } = useApi(() => listListings({ limit: 3 }), []);
-  const showcaseListings =
-    listings && listings.length > 0 ? listings.map(mapListingToCard) : featuredListings;
+  const showcaseListings = (listings ?? []).map(mapListingToCard);
 
   return (
     <AppShell>
@@ -45,6 +43,11 @@ const Home = () => {
         {error && <p className="text-xs text-rose-500">{error}</p>}
         <div className="grid gap-6 md:grid-cols-3">
           {isLoading && <p className="text-sm text-muted">Loading featured listings...</p>}
+          {!isLoading && !error && showcaseListings.length === 0 && (
+            <p className="text-sm text-muted">
+              No approved listings available yet. New listings appear after admin approval.
+            </p>
+          )}
           {showcaseListings.map((listing) => (
             <ListingCard key={listing.id ?? listing.title} {...listing} />
           ))}
