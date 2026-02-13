@@ -121,7 +121,7 @@ const ListingCard = ({
       {/* Image container relative */}
       <div
         className="relative h-40 w-full bg-cover bg-center"
-        style={{ backgroundImage: `url(${image ?? ""})` }}
+        style={{ backgroundImage: `url(/images/demo3.jpeg)` }}
       >
         {verified && (
           <div className="absolute bottom-2 right-2">

@@ -9,6 +9,7 @@ export const agentSidebar = [
   // { label: "Listings", href: "/listing-management" },
   { label: "Offers", href: "/offer-management" },
   // { label: "Clients", href: "/messages" }
+  { label: "New Listing", href: "/new-listing-media" },
 ];
 
 export const adminSidebar = [

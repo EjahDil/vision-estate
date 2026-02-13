@@ -9,35 +9,34 @@ import { useApi, useMutation } from "../../hooks/useApi";
 import { getListingPrice } from "../../utils/listing";
 
 interface ReviewPayload {
-  listingId: string;
   decision: "approved" | "rejected";
+  review_notes?: string | null;
 }
 
 const AdminListingApprovals = () => {
-  // Fetch pending listings
   const { data, isLoading, error, reload } = useApi(() => listPendingListings(), []);
 
-  // Mutation for approving/rejecting listings
   const { mutate: mutateReview, isLoading: isReviewing } = useMutation(
-    ({ listingId, decision }: ReviewPayload) => reviewListing(listingId, { decision })
+    async ({ listingId, decision, review_notes }: { listingId: string } & ReviewPayload) => {
+      // Correctly call the PATCH endpoint with listing_id in the URL
+      return reviewListing(listingId, { decision, review_notes });
+    }
   );
 
   const [message, setMessage] = useState<string | null>(null);
 
-  // Memoize pending listings
   const pendingListings = useMemo(() => data ?? [], [data]);
 
-  // Handle approve/reject actions
-  const handleReview = async (payload: ReviewPayload) => {
+  const handleReview = async (listingId: string, decision: "approved" | "rejected") => {
     setMessage(null);
     try {
-      await mutateReview(payload);
+      await mutateReview({ listingId, decision });
       setMessage(
-        payload.decision === "approved"
+        decision === "approved"
           ? "Listing approved successfully."
           : "Listing rejected successfully."
       );
-      reload(); // Refresh the pending listings
+      reload();
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Unable to update listing approval.");
     }
@@ -51,7 +50,6 @@ const AdminListingApprovals = () => {
           <p className="text-sm text-muted">Pending: {pendingListings.length}</p>
         </div>
 
-        {/* Display messages */}
         {message && <p className="text-xs text-muted">{message}</p>}
         {error && <p className="text-xs text-rose-500">{error}</p>}
         {isLoading && <p className="text-sm text-muted">Loading pending listings...</p>}
@@ -85,9 +83,7 @@ const AdminListingApprovals = () => {
                           <Button
                             size="sm"
                             disabled={isReviewing}
-                            onClick={() =>
-                              handleReview({ listingId: listing.id, decision: "approved" })
-                            }
+                            onClick={() => handleReview(listing.id, "approved")}
                           >
                             Approve
                           </Button>
@@ -95,9 +91,7 @@ const AdminListingApprovals = () => {
                             size="sm"
                             variant="outline"
                             disabled={isReviewing}
-                            onClick={() =>
-                              handleReview({ listingId: listing.id, decision: "rejected" })
-                            }
+                            onClick={() => handleReview(listing.id, "rejected")}
                           >
                             Reject
                           </Button>

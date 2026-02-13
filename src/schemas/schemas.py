@@ -97,6 +97,11 @@ class ListingApprovalUpdate(BaseModel):
     review_notes: Optional[str] = None
 
 
+class ListingReviewPayload(BaseModel):
+    decision: Literal["approved", "rejected"]
+    review_notes: str | None = None
+
+
 class VRHotspot(BaseModel):
     title: str
     description: Optional[str] = None

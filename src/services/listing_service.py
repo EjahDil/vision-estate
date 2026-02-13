@@ -33,8 +33,11 @@ AUTHENTICATED_PROJECTION = {
 
 VISIBLE_LISTING_FILTER = {
     "$and": [
-        {"$or": [{"approval_status": "approved"}, {"approval_status": {"$exists": False}}]},
-        {"status": {"$nin": ["pending", "rejected"]}}
+        {"$or": [
+            {"approval_status": "approved"},
+            {"approval_status": {"$exists": False}}
+        ]},
+        {"status": {"$ne": "rejected"}}
     ]
 }
 
@@ -239,7 +242,7 @@ def update_listing(listing_id: str, payload: dict, user: dict) -> dict:
     return _serialize_listing_document(listing)
 
 
-def review_listing(listing_id: str, decision: str, reviewer_username: str, review_notes: str | None = None) -> dict:
+def review_listing_service(listing_id: str, decision: str, reviewer_username: str, review_notes: str | None = None) -> dict:
     now = datetime.now(timezone.utc)
     update_payload: dict = {
         "approval_status": decision,

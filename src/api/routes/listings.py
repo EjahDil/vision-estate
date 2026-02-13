@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 
-from schemas.schemas import ListingApprovalUpdate, ListingCreate, ListingUpdate
+from schemas.schemas import ListingApprovalUpdate, ListingCreate, ListingUpdate, ListingReviewPayload
 from security.auth import get_current_user, role_required
 from services import listing_service, saved_service, vr_service
 
@@ -60,10 +60,10 @@ def list_pending_listings(
 @router.patch("/admin/{listing_id}/approval")
 def review_listing(
     listing_id: str,
-    payload: ListingApprovalUpdate,
+    payload: ListingReviewPayload,
     user: dict = Depends(role_required(["admin"])),
 ):
-    return listing_service.review_listing(
+    return listing_service.review_listing_service(
         listing_id=listing_id,
         decision=payload.decision,
         reviewer_username=user.get("username"),

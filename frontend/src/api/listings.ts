@@ -74,11 +74,14 @@ export const listPendingListings = (limit = 100) =>
 // export const reviewListing = (listingId: string, payload: ListingApprovalUpdate) =>
 //   request<ListingResponse>(apiClient.patch(`/listings/admin/${listingId}/approval`, payload));
 
-export const reviewListing = (listingId: string, payload: ListingApprovalUpdate) =>
-  request<ListingResponse>(apiClient.patch(`/listings/admin/${listingId}/approval`, {
-    status: payload.decision === "approved" ? "approved" : "rejected",
-    published: payload.decision === "approved"
-  }));
+export const reviewListing = async (
+  listingId: string,
+  payload: { decision: "approved" | "rejected"; review_notes?: string | null }
+) => {
+  const res = await apiClient.patch(`/listings/admin/${listingId}/approval`, payload);
+
+  return res.data;
+};
 
 
 export const uploadListingImage = (image: File) => {
