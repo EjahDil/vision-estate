@@ -242,7 +242,7 @@ const TopNav = ({
 
                 {userRole === "buyer" && (
                   <Link
-                    to="/purchase-request"
+                    to="/purchase-verification"
                     className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
                   >
                     Purchase Request

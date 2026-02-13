@@ -13,6 +13,7 @@ const Register = () => {
     username: "",
     email: "",
     password: "",
+    confirmPassword: "",
     role: "buyer"
   });
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +26,11 @@ const Register = () => {
     setError(null);
     setSuccess(null);
     setIsLoading(true);
+
+    if (form.password !== form.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
 
     try {
       const message = await registerUser(form);
@@ -86,6 +92,18 @@ const Register = () => {
           autoComplete="new-password"
           required
         />
+
+        <Input
+          label="Confirm Password"
+          name="confirmPassword"
+          placeholder="Confirm your password"
+          type="password"
+          value={form.confirmPassword}
+          onChange={(e) => setForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
+          autoComplete="new-password"
+          required
+        />
+        
         <div className="space-y-2">
           <span className="text-sm text-muted">Account type</span>
           <Card className="flex items-center justify-between gap-2 p-2">
