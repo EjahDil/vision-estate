@@ -27,5 +27,5 @@ export const adminNav = [
    { label: "Agent Dashboard", href: "/admin/agent-performance" },
   { label: "Analytics", href: "/admin/listing-analytics" },
   { label: "Resources", href: "/vr-configurator" },
-  { label: "Listings", href: "/admin/listing-management" },
+  { label: "Listings", href: "/admin/listing-management" }
 ];

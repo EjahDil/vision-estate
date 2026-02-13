@@ -117,14 +117,19 @@ import { useNavigate } from "react-router-dom";
 import Select from "../../components/ui/Select";
 
 
+
+
+const DEFAULT_FILTERS = {
+  location: "",
+  minPrice: "",
+  maxPrice: "",
+  rooms: "",
+  propertyType: ""
+};
+
+
 const Catalogue = () => {
-  const [filters, setFilters] = useState({
-    location: "",
-    minPrice: "",
-    maxPrice: "",
-    rooms: "",
-    propertyType: ""
-  });
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const navigate = useNavigate();
   const [query, setQuery] = useState<Record<string, unknown>>({});
   const { data, isLoading, error } = useApi(
@@ -152,6 +157,11 @@ const Catalogue = () => {
       property_type: filters.propertyType || undefined
     });
   };
+
+  const resetFilters = () => {
+  setFilters(DEFAULT_FILTERS);
+  setQuery({});
+};
 
   return (
     <AppShell>
@@ -202,15 +212,21 @@ const Catalogue = () => {
                 </Select>
 
           </div>
-          <Button variant="secondary" onClick={applyFilters}>
-            Apply Filters
-          </Button>
+            <div className="flex gap-2">
+            <Button variant="accent" onClick={applyFilters}>
+              Apply Filters
+            </Button>
+
+            <Button variant="ghost" onClick={resetFilters}>
+              Reset
+            </Button>
+          </div>
         </aside>
 
         <section className="flex-1 space-y-6">
           <div className="flex items-center justify-between">
             <SectionHeader title="Catalogue" subtitle="Explore curated luxury listings" />
-            {/* <Button variant="accent">VR View</Button> */}
+
             <Button variant="accent" onClick={goToComparePage}>
               Compare Listings
             </Button>

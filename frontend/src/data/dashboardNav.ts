@@ -17,4 +17,5 @@ export const adminSidebar = [
   { label: "Listing Approvals", href: "/admin/listing-approvals" },
   { label: "Listing Management", href: "/admin/listing-management"},
   { label: "Feedback History", href: "/admin/feedback-history" },
+  { label: "Purchase Requests Listing", href: "/admin/purchase-listings"},
 ];

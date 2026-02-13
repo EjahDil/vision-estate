@@ -25,11 +25,11 @@ const AdminListingManagement = () => {
   };
 
   return (
-    <DashboardShell sidebarItems={adminSidebar} navItems={adminNav} actionLabel="actions.newListing" actionHref="/new-listing-media">
+    <DashboardShell sidebarItems={adminSidebar} navItems={adminNav} actionLabel="actions.newListing" actionHref="/admin/new-listing-media">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-semibold">Listings</h2>
-          <LinkButton to="/new-listing-media" label="Create New Listing" variant="secondary" size="sm" />
+          <LinkButton to="/admin/new-listing-media" label="Create New Listing" variant="secondary" size="sm" />
         </div>
         <Card className="p-4">
           <input

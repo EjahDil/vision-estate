@@ -1,4 +1,6 @@
 from db.database import feedback_collection, listings_collection, users_collection
+from security.auth import get_current_user
+from fastapi import Depends, HTTPException, status
 
 
 USER_ADMIN_PROJECTION = {
@@ -30,4 +32,14 @@ def get_platform_stats() -> dict:
         "feedback": feedback_collection.count_documents({}),
     }
 
+
+
+def admin_only(user: dict = Depends(get_current_user)):
+    """Ensure the current user has the 'admin' role."""
+    if user.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to access this resource.",
+        )
+    return user
 

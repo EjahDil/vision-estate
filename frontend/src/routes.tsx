@@ -37,6 +37,8 @@ import AdminFeedbackHistory from "./pages/dashboard/AdminFeedbackHistory";
 import SecurityVerifier from "./pages/settings/security";
 import AdminListingManagement from "./pages/dashboard/AdminListingManagement";
 import AdminListingAnalytics from "./pages/dashboard/AdminListingAnalytics";
+import AdminNewListingMedia from "./pages/dashboard/AdminNewListingMedia";
+import AdminTransactionRequests from "./pages/dashboard/AdminTransactionRequest";
 
 const RequireAuth = () => {
   const location = useLocation();
@@ -113,7 +115,8 @@ const AppRoutes = () => (
           <Route path="/admin/feedback-history" element={<AdminFeedbackHistory />} />
           <Route path="/vr-configurator" element={<VRConfigurator />} />
           <Route path="/admin/listing-analytics" element={<AdminListingAnalytics />} />
-          <Route path="/new-listing-media" element={<NewListingMedia />} />
+          <Route path="/admin/new-listing-media" element={<AdminNewListingMedia />} />
+          <Route path="/admin/purchase-listings" element={<AdminTransactionRequests/>} />
         </Route>
       </Route>
     </Routes>

@@ -145,6 +145,8 @@ import clsx from "clsx";
 import LanguageToggle from "../ui/LanguageToggle";
 import ThemeToggle from "../ui/ThemeToggle";
 import { clearPending2faUsername, clearSession, loadSession } from "../../api/session";
+import { useState } from "react";
+import Button from "../ui/Button";
 
 interface NavItem {
   label: string;
@@ -175,16 +177,25 @@ const TopNav = ({
 
   const userRole = session?.user?.role;
 
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+
   const handleSignOut = () => {
-    clearSession();
-    clearPending2faUsername();
-    navigate("/", { replace: true });
-  };
+  setShowLogoutModal(true);
+};
+  const confirmSignOut = () => {
+  clearSession();
+  clearPending2faUsername();
+  setShowLogoutModal(false);
+  navigate("/", { replace: true });
+};
+
+
 
   return (
+    <>
     <header className="border-b border-border/70 bg-surface/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-3 text-lg font-semibold text-ink">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-white">V</span>
           Vision Estates
@@ -205,7 +216,6 @@ const TopNav = ({
           ))}
         </nav>
 
-        {/* Right side controls */}
         <div className="flex items-center gap-3">
           <LanguageToggle />
           <ThemeToggle />
@@ -219,9 +229,8 @@ const TopNav = ({
                 <p className="text-[10px] text-muted">{session?.user?.email}</p>
               </div>
 
-              {/* Authenticated buttons */}
               <div className="flex items-center gap-2">
-                {/* Feedback button for everyone except admin */}
+
                 {userRole !== "admin" && (
                   <Link
                     to="/post-viewing-feedback"
@@ -231,7 +240,15 @@ const TopNav = ({
                   </Link>
                 )}
 
-                {/* New Listing button only for agents */}
+                {userRole === "buyer" && (
+                  <Link
+                    to="/purchase-request"
+                    className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                  >
+                    Purchase Request
+                  </Link>
+                )}
+
                 {userRole === "agent" && (
                   <Link
                     to="/new-listing-media"
@@ -284,7 +301,36 @@ const TopNav = ({
           )}
         </div>
       </div>
+
     </header>
+
+        {showLogoutModal && (
+  <div className="fixed top-0 left-0 z-50 flex min-h-screen w-full items-center justify-center bg-black/50">
+    <div className="bg-white rounded-lg p-6 w-80 text-center shadow-lg translate-y-16">
+      <h3 className="text-lg font-semibold mb-2">Confirm Logout</h3>
+      <p className="text-sm text-muted mb-4">
+        Are you sure you want to log out?
+      </p>
+
+      <div className="flex justify-center gap-4">
+        <Button
+          variant="secondary"
+          onClick={() => setShowLogoutModal(false)}
+        >
+          Cancel
+        </Button>
+
+        <Button
+          variant="primary"
+          onClick={confirmSignOut}
+        >
+          Logout
+        </Button>
+      </div>
+    </div>
+  </div>
+)}
+</>
   );
 };
 

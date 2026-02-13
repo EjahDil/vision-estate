@@ -1,0 +1,283 @@
+import { useState } from "react";
+import DashboardShell from "../../components/layout/DashboardShell";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import Input from "../../components/ui/Input";
+import Select from "../../components/ui/Select";
+import { agentSidebar } from "../../data/dashboardNav";
+import { agentNav } from "../../data/topNav";
+import { createListing, uploadListingImage, UploadedListingImage } from "../../api/listings";
+import { useMutation } from "../../hooks/useApi";
+import { useNavigate } from "react-router-dom";
+
+
+type PreviewImage = UploadedListingImage & {
+  file?: File;
+};
+
+const NewListingMedia = () => {
+  const { mutate, isLoading } = useMutation(createListing);
+  const [form, setForm] = useState({
+    title: "",
+    location: "",
+    price_FCFA: "",
+    property_type: "Luxury",
+    status: "active",
+    agreedToTerms: false,
+    justification_doc: null as File | null,
+    identity_card: null as File | null,
+  });
+  const [uploadedImages, setUploadedImages] = useState<PreviewImage[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [listingId, setListingId] = useState<string | null>(null);
+  const navigate = useNavigate();
+  
+
+  const handleCreate = async () => {
+    if (!form.title) return setMessage("Listing title is required.");
+    if (!form.agreedToTerms) return setMessage("You must agree to the terms and conditions.");
+    if (!form.justification_doc || !form.identity_card)
+      return setMessage("Justification document and Identity Card are required.");
+    if (uploadedImages.length === 0) return setMessage("Please upload at least one property image.");
+
+    setMessage(null);
+
+    try {
+      setIsUploading(true);
+      const images = uploadedImages.map((img) => img.url);
+
+      const payload = {
+        title: form.title,
+        location: form.location || undefined,
+        price_FCFA: form.price_FCFA ? Number(form.price_FCFA) : undefined,
+        property_type: form.property_type,
+        images,
+        justification_doc: form.justification_doc,
+        identity_card: form.identity_card,
+        status: "approved",
+      };
+
+      const listing = await mutate(payload);
+
+      setListingId(listing.id);
+      setShowModal(true); 
+      setForm({
+        title: "",
+        location: "",
+        price_FCFA: "",
+        property_type: "Luxury",
+        status: "active",
+        agreedToTerms: false,
+        justification_doc: null,
+        identity_card: null,
+      });
+      setUploadedImages([]);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Unable to create listing.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+        const handleImageUpload = async (files: FileList) => {
+        if (!files) return;
+        setIsUploading(true);
+
+        try {
+          const localPreviews: PreviewImage[] = Array.from(files).map((file) => ({
+            file,
+            url: URL.createObjectURL(file),
+            filename: file.name,
+          }));
+
+          setUploadedImages((prev) => [...prev, ...localPreviews]);
+
+          const uploads = await Promise.all(
+            Array.from(files).map((file) => uploadListingImage(file))
+          );
+
+          setUploadedImages((prev) =>
+            prev.map((img) => {
+              const uploaded = uploads.find((u) => u.filename === img.filename);
+              return uploaded ?? img;
+            })
+          );
+        } catch (err) {
+          console.error(err);
+          alert("Failed to upload one or more images");
+        } finally {
+          setIsUploading(false);
+        }
+};
+
+
+  const SuccessModal = () => (
+    <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+      <div className="bg-white rounded-lg p-6 w-96 text-center shadow-lg">
+        <h3 className="text-xl font-semibold mb-2">Listing Submitted!</h3>
+        <p className="text-sm text-muted mb-4">
+          Your listing has been successfully submitted and is awaiting admin approval.
+        </p>
+        {listingId && <p className="text-xs text-muted mb-4">Listing ID: {listingId}</p>}
+        <Button
+          variant="accent"
+          onClick={() => {
+            setShowModal(false);
+            navigate("/catalogue");
+          }}
+        >
+          Go to Catalogue
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <DashboardShell sidebarItems={agentSidebar} navItems={agentNav}>
+      <div className="space-y-6">
+        <h2 className="text-2xl font-semibold">Upload Media & Documents</h2>
+        <p className="text-sm text-muted">
+          Drag and drop high-resolution images to showcase the property.
+        </p>
+
+        {/* Listing Details */}
+        <Card className="p-6 space-y-4">
+          <h3 className="text-sm font-semibold">Listing Details</h3>
+          <Input
+            label="Title"
+            placeholder="Listing title"
+            value={form.title}
+            onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
+          />
+          <Input
+            label="Location"
+            placeholder="City, Country"
+            value={form.location}
+            onChange={(e) => setForm((prev) => ({ ...prev, location: e.target.value }))}
+          />
+          <Input
+            label="Price (FCFA)"
+            placeholder="5000000"
+            value={form.price_FCFA}
+            onChange={(e) => setForm((prev) => ({ ...prev, price_FCFA: e.target.value }))}
+          />
+          <Select
+            label="Property Type"
+            value={form.property_type}
+            onChange={(e) => setForm((prev) => ({ ...prev, property_type: e.target.value }))}
+          >
+            <option>Luxury</option>
+            <option>Apartment</option>
+            <option>Villa</option>
+            <option>Condo</option>
+          </Select>
+        </Card>
+
+        {/* Property Images */}
+        <Card className="p-6 space-y-4">
+  <label className="text-sm font-semibold text-ink">Property Images</label>
+  <div className="relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border py-10 text-center">
+    <p className="text-sm font-semibold">Drag and drop images here</p>
+    <p className="text-xs text-muted">Or browse files</p>
+    <Button
+      variant="secondary"
+      type="button"
+      onClick={() => document.getElementById("listing-images-input")?.click()}
+    >
+      Upload Images
+    </Button>
+
+    <input
+      id="listing-images-input"
+      type="file"
+      multiple
+      accept="image/*"
+      className="hidden"
+      onChange={(e) => e.target.files && handleImageUpload(e.target.files)}
+    />
+  </div>
+
+  {uploadedImages.length > 0 && (
+    <p className="mt-4 text-sm text-green-600">
+      {uploadedImages.length} image{uploadedImages.length > 1 ? "s" : ""} uploaded successfully!
+    </p>
+  )}
+        <div className="mt-4">
+          <label className="text-sm font-semibold text-ink">Justification Document</label>
+          <input
+            type="file"
+            className="mt-2 block w-full text-sm"
+            accept=".pdf,.doc,.docx,.jpg,.png"
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, justification_doc: e.target.files?.[0] ?? null }))
+            }
+          />
+          {form.justification_doc && (
+            <p className="text-xs text-green-600 mt-1">
+              {form.justification_doc.name} selected
+            </p>
+          )}
+        </div>
+
+
+        <div className="mt-4">
+          <label className="text-sm font-semibold text-ink">Identity Card</label>
+          <input
+            type="file"
+            className="mt-2 block w-full text-sm"
+            accept=".pdf,.jpg,.png"
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, identity_card: e.target.files?.[0] ?? null }))
+            }
+          />
+          {form.identity_card && (
+            <p className="text-xs text-green-600 mt-1">
+              {form.identity_card.name} selected
+            </p>
+          )}
+        </div>
+
+          <div className="flex items-center gap-2 mt-4">
+            
+           <input
+              type="checkbox"
+              id="agreeTerms"
+              checked={form.agreedToTerms}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, agreedToTerms: e.target.checked }))
+              }
+              className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+            />
+            <label htmlFor="agreeTerms" className="text-sm text-muted">
+              I agree to the{" "}
+              <a href="/terms" className="text-primary underline">
+                terms and conditions
+              </a>
+            </label>
+          </div>
+        </Card>
+
+        <div className="flex justify-end gap-4 pt-4">
+          <Button variant="secondary" type="button">
+            Back
+          </Button>
+          <Button
+            variant="accent"
+            onClick={handleCreate}
+            disabled={isLoading || isUploading}
+          >
+            {isLoading || isUploading ? "Submitting..." : "Submit Listing"}
+          </Button>
+        </div>
+        {message && <p className="text-xs text-muted">{message}</p>}
+
+        {/* Success Modal */}
+        {showModal && <SuccessModal />}
+      </div>
+    </DashboardShell>
+  );
+};
+
+export default NewListingMedia;

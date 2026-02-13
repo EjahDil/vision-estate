@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, File, Query, UploadFile
 from schemas.schemas import ListingApprovalUpdate, ListingCreate, ListingUpdate, ListingReviewPayload
 from security.auth import get_current_user, role_required
 from services import listing_service, saved_service, vr_service
+from typing import Optional
 
 
 router = APIRouter(prefix="/listings", tags=["Listings"])
@@ -16,6 +17,7 @@ def list_listings(
     max_price: int | None = None,
     rooms: int | None = None,
     status: str | None = None,
+    property_type: Optional[str] = None,
 ):
     filters: dict = {}
     if location:
@@ -31,6 +33,8 @@ def list_listings(
         filters["rooms"] = {"$gte": rooms}
     if status:
         filters["status"] = status
+    if property_type:
+        filters["property_type"] = property_type
     return listing_service.list_listings(filters=filters, limit=limit)
 
 

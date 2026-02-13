@@ -1,68 +1,3 @@
-// import Card from "../ui/Card";
-// import Button from "../ui/Button";
-// import { formatCurrency } from "../../utils/format";
-// import { loadSession } from "../../api";
-// import { useNavigate } from "react-router-dom";
-
-// export interface ListingCardProps {
-//   id?: string;
-//   title: string;
-//   location?: string | null;
-//   price?: string | number | null;
-//   currency?: string | null;
-//   image?: string | null;
-//   href?: string;
-// }
-
-// const resolvePrice = (price: ListingCardProps["price"], currency?: string | null) => {
-//   if (price === null || price === undefined || price === "") {
-//     return "Price on request";
-//   }
-//   if (typeof price === "number") {
-//     return formatCurrency(price, currency ?? "USD");
-//   }
-//   return price;
-// };
-
-// const ListingCard = ({ id, title, location, price, currency, image, href }: ListingCardProps) => {
-//   const navigate = useNavigate();
-//   const resolvedHref = href ?? (id ? `/catalogue/${id}` : undefined);
-//   const displayPrice = resolvePrice(price, currency);
-
-//   const handleViewDetails = () => {
-//     const session = loadSession();
-//     if (!session) {
-//       navigate("/login"); 
-//       return;
-//     }
-//     if (resolvedHref) {
-//       navigate(resolvedHref);
-//     }
-//   };
-
-//   return (
-//     <Card className="overflow-hidden">
-//       <div
-//         className="h-40 w-full bg-cover bg-center"
-//         style={{ backgroundImage: `url(${image ?? ""})` }}
-//       />
-//       <div className="p-4">
-//         <p className="text-sm font-semibold text-ink">{title}</p>
-//         <p className="text-xs text-muted">{location ?? "Location TBD"}</p>
-//         <p className="mt-2 text-sm font-semibold text-primary">{displayPrice}</p>
-//         <div className="mt-4">
-//           <Button variant="secondary" size="sm" onClick={handleViewDetails}>
-//             View Details
-//           </Button>
-//         </div>
-//       </div>
-//     </Card>
-//   );
-// };
-
-// export default ListingCard;
-
-
 import Card from "../ui/Card";
 import Button from "../ui/Button";
 import { formatCurrency } from "../../utils/format";
@@ -79,9 +14,13 @@ export interface ListingCardProps {
   image?: string | null;
   href?: string;
   verified?: boolean;
+  property_type?: string | null;
 }
 
-const resolvePrice = (price: ListingCardProps["price"], currency?: string | null) => {
+const resolvePrice = (
+  price: ListingCardProps["price"],
+  currency?: string | null
+) => {
   if (price === null || price === undefined || price === "") {
     return "Price on request";
   }
@@ -100,6 +39,7 @@ const ListingCard = ({
   image,
   href,
   verified = true,
+  property_type,
 }: ListingCardProps) => {
   const navigate = useNavigate();
   const resolvedHref = href ?? (id ? `/catalogue/${id}` : undefined);
@@ -118,10 +58,10 @@ const ListingCard = ({
 
   return (
     <Card className="overflow-hidden">
-      {/* Image container relative */}
+      {/* Image */}
       <div
         className="relative h-40 w-full bg-cover bg-center"
-        style={{ backgroundImage: `url(/images/demo3.jpeg)` }}
+        style={{ backgroundImage: `url(${image ?? ""})` }}
       >
         {verified && (
           <div className="absolute bottom-2 right-2">
@@ -132,9 +72,25 @@ const ListingCard = ({
 
       {/* Card content */}
       <div className="p-4">
+
+        {property_type && (
+          <span className="mb-1 inline-block rounded-md bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
+            {property_type
+              .replace(/_/g, " ")
+              .replace(/\b\w/g, (c) => c.toUpperCase())}
+          </span>
+        )}
+
         <p className="text-sm font-semibold text-ink">{title}</p>
-        <p className="text-xs text-muted">{location ?? "Location TBD"}</p>
-        <p className="mt-2 text-sm font-semibold text-primary">{displayPrice}</p>
+
+        <p className="text-xs text-muted">
+          {location ?? "Location TBD"}
+        </p>
+
+        <p className="mt-2 text-sm font-semibold text-primary">
+          {displayPrice}
+        </p>
+
         <div className="mt-4">
           <Button variant="secondary" size="sm" onClick={handleViewDetails}>
             View Details

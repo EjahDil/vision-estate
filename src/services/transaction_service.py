@@ -60,3 +60,46 @@ def create_rental(payload: dict, identity_card: UploadFile, user: dict) -> dict:
     )
     result = rentals_collection.insert_one(data)
     return {"message": "Rental request submitted successfully", "rental_id": str(result.inserted_id)}
+
+
+
+def get_purchase_requests(user: dict):
+    
+    user_id = str(user["_id"]) if "_id" in user else user.get("id")
+
+    cursor = purchases_collection.find(
+        {"user_id": user_id},
+        {
+            "_id": 1,
+            "username": 1,
+            "listing_id": 1,
+            "payment_method": 1,
+            "offer_price_FCFA": 1,
+            "message_to_agent": 1,
+            "status": 1,
+            "created_at": 1,
+        },
+    ).sort("created_at", -1)
+
+    return list(cursor)
+
+
+def get_rental_requests(user: dict):
+    user_id = str(user["_id"]) if "_id" in user else user.get("id")
+
+    cursor = rentals_collection.find(
+        {"user_id": user_id},
+        {
+            "_id": 1,
+            "username": 1,
+            "listing_id": 1,
+            "payment_method": 1,
+            "rental_duration_months": 1,
+            "offer_price_FCFA": 1,
+            "message_to_agent": 1,
+            "status": 1,
+            "created_at": 1,
+        },
+    ).sort("created_at", -1)
+
+    return list(cursor)

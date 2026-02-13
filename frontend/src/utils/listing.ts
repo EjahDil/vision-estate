@@ -2,7 +2,7 @@ import type { ListingResponse } from "../api/types";
 import { formatCurrency } from "./format";
 
 const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1200&q=80";
+  "/images/demo3.jpeg";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
 export const resolveListingImageUrl = (image?: string | null) => {
@@ -49,6 +49,7 @@ export const mapListingToCard = (listing: ListingResponse) => {
     location: listing.location ?? "Location TBD",
     price: price.value ?? price.label,
     currency: price.currency ?? undefined,
-    image: getListingImage(listing)
+    image: getListingImage(listing),
+    property_type: listing.property_type ?? null
   };
 };

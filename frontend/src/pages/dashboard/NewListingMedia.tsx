@@ -233,6 +233,11 @@ import { createListing, uploadListingImage, UploadedListingImage } from "../../a
 import { useMutation } from "../../hooks/useApi";
 import { useNavigate } from "react-router-dom";
 
+
+type PreviewImage = UploadedListingImage & {
+  file?: File;
+};
+
 const NewListingMedia = () => {
   const { mutate, isLoading } = useMutation(createListing);
   const [form, setForm] = useState({
@@ -245,15 +250,15 @@ const NewListingMedia = () => {
     justification_doc: null as File | null,
     identity_card: null as File | null,
   });
-  const [uploadedImages, setUploadedImages] = useState<UploadedListingImage[]>([]);
+  const [uploadedImages, setUploadedImages] = useState<PreviewImage[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [listingId, setListingId] = useState<string | null>(null);
   const navigate = useNavigate();
+  
 
   const handleCreate = async () => {
-    // validation
     if (!form.title) return setMessage("Listing title is required.");
     if (!form.agreedToTerms) return setMessage("You must agree to the terms and conditions.");
     if (!form.justification_doc || !form.identity_card)
@@ -263,7 +268,6 @@ const NewListingMedia = () => {
     setMessage(null);
 
     try {
-      // Make sure all images are uploaded before creating the listing
       setIsUploading(true);
       const images = uploadedImages.map((img) => img.url);
 
@@ -275,13 +279,13 @@ const NewListingMedia = () => {
         images,
         justification_doc: form.justification_doc,
         identity_card: form.identity_card,
-        status: "pending", // Keep pending for admin approval
+        status: "approved",
       };
 
       const listing = await mutate(payload);
 
       setListingId(listing.id);
-      setShowModal(true); // show success popup
+      setShowModal(true); 
       setForm({
         title: "",
         location: "",
@@ -300,7 +304,38 @@ const NewListingMedia = () => {
     }
   };
 
-  // Modal component
+        const handleImageUpload = async (files: FileList) => {
+        if (!files) return;
+        setIsUploading(true);
+
+        try {
+          const localPreviews: PreviewImage[] = Array.from(files).map((file) => ({
+            file,
+            url: URL.createObjectURL(file),
+            filename: file.name,
+          }));
+
+          setUploadedImages((prev) => [...prev, ...localPreviews]);
+
+          const uploads = await Promise.all(
+            Array.from(files).map((file) => uploadListingImage(file))
+          );
+
+          setUploadedImages((prev) =>
+            prev.map((img) => {
+              const uploaded = uploads.find((u) => u.filename === img.filename);
+              return uploaded ?? img;
+            })
+          );
+        } catch (err) {
+          console.error(err);
+          alert("Failed to upload one or more images");
+        } finally {
+          setIsUploading(false);
+        }
+};
+
+
   const SuccessModal = () => (
     <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
       <div className="bg-white rounded-lg p-6 w-96 text-center shadow-lg">
@@ -365,90 +400,72 @@ const NewListingMedia = () => {
 
         {/* Property Images */}
         <Card className="p-6 space-y-4">
-          <label className="text-sm font-semibold text-ink">Property Images</label>
-          <div className="relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border py-10 text-center">
-            <p className="text-sm font-semibold">Drag and drop images here</p>
-            <p className="text-xs text-muted">Or browse files</p>
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={() => document.getElementById("listing-images-input")?.click()}
-            >
-              Upload Images
-            </Button>
-            <input
-              id="listing-images-input"
-              type="file"
-              multiple
-              accept="image/*"
-              className="hidden"
-              onChange={async (e) => {
-                const files = e.target.files;
-                if (!files) return;
-                setIsUploading(true);
-                try {
-                  const uploads = await Promise.all(
-                    Array.from(files).map((file) => uploadListingImage(file))
-                  );
-                  setUploadedImages((prev) => [...prev, ...uploads]);
-                } catch (err) {
-                  console.error(err);
-                  alert("Failed to upload one or more images");
-                } finally {
-                  setIsUploading(false);
-                }
-              }}
-            />
-          </div>
+  <label className="text-sm font-semibold text-ink">Property Images</label>
+  <div className="relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border py-10 text-center">
+    <p className="text-sm font-semibold">Drag and drop images here</p>
+    <p className="text-xs text-muted">Or browse files</p>
+    <Button
+      variant="secondary"
+      type="button"
+      onClick={() => document.getElementById("listing-images-input")?.click()}
+    >
+      Upload Images
+    </Button>
 
-          {uploadedImages.length > 0 && (
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {uploadedImages.map((img, idx) => (
-                <div key={idx} className="relative">
-                  <div
-                    className="h-32 rounded-lg bg-cover bg-center"
-                    style={{ backgroundImage: `url(${img.url})` }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setUploadedImages((prev) => prev.filter((_, i) => i !== idx))
-                    }
-                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 text-xs"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
+    <input
+      id="listing-images-input"
+      type="file"
+      multiple
+      accept="image/*"
+      className="hidden"
+      onChange={(e) => e.target.files && handleImageUpload(e.target.files)}
+    />
+  </div>
+
+  {uploadedImages.length > 0 && (
+    <p className="mt-4 text-sm text-green-600">
+      {uploadedImages.length} image{uploadedImages.length > 1 ? "s" : ""} uploaded successfully!
+    </p>
+  )}
+        <div className="mt-4">
+          <label className="text-sm font-semibold text-ink">Justification Document</label>
+          <input
+            type="file"
+            className="mt-2 block w-full text-sm"
+            accept=".pdf,.doc,.docx,.jpg,.png"
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, justification_doc: e.target.files?.[0] ?? null }))
+            }
+          />
+          {form.justification_doc && (
+            <p className="text-xs text-green-600 mt-1">
+              {form.justification_doc.name} selected
+            </p>
           )}
+        </div>
 
-          {/* Documents */}
-          <div className="mt-4">
-            <label className="text-sm text-muted">Justification Document</label>
-            <input
-              type="file"
-              className="mt-2 block w-full text-sm"
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, justification_doc: e.target.files?.[0] ?? null }))
-              }
-            />
-          </div>
 
-          <div className="mt-4">
-            <label className="text-sm text-muted">Identity Card</label>
-            <input
-              type="file"
-              className="mt-2 block w-full text-sm"
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, identity_card: e.target.files?.[0] ?? null }))
-              }
-            />
-          </div>
+        <div className="mt-4">
+          <label className="text-sm font-semibold text-ink">Identity Card</label>
+          <input
+            type="file"
+            className="mt-2 block w-full text-sm"
+            accept=".pdf,.jpg,.png"
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, identity_card: e.target.files?.[0] ?? null }))
+            }
+          />
+          {form.identity_card && (
+            <p className="text-xs text-green-600 mt-1">
+              {form.identity_card.name} selected
+            </p>
+          )}
+        </div>
 
-          {/* Terms */}
+
           <div className="flex items-center gap-2 mt-4">
-            <input
+            
+           <input
               type="checkbox"
               id="agreeTerms"
               checked={form.agreedToTerms}
@@ -466,7 +483,6 @@ const NewListingMedia = () => {
           </div>
         </Card>
 
-        {/* Submit */}
         <div className="flex justify-end gap-4 pt-4">
           <Button variant="secondary" type="button">
             Back
@@ -489,4 +505,3 @@ const NewListingMedia = () => {
 };
 
 export default NewListingMedia;
-
